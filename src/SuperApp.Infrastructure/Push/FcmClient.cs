@@ -43,7 +43,8 @@ public sealed class FcmClient(IHttpClientFactory http, IConfiguration configurat
                 token,
                 notification = new { title, body },
                 data = new Dictionary<string, string> { ["link"] = link ?? "#/" },
-                android = new { priority = "high", notification = new { sound = "default", channel_id = "default" } },
+                // Channel "alerts" (importance 5, sound, vibration) is made by the app; phones without it fall back to Android's default channel
+                android = new { priority = "high", notification = new { sound = "default", channel_id = "alerts", default_sound = true, default_vibrate_timings = true, notification_priority = "PRIORITY_HIGH" } },
             },
         };
         using var request = new HttpRequestMessage(HttpMethod.Post, $"https://fcm.googleapis.com/v1/projects/{account!.ProjectId}/messages:send")

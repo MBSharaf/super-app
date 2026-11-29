@@ -541,16 +541,26 @@
    * Start
    * ==================================================================== */
 
+  /**
+   * A fantasy page (or the home page) opened before the server's data arrived shows the demo numbers: draw it again
+   * with the real ones (not while someone is typing in a form).
+   */
+  const refreshPage = () => {
+    const path = SA.core.router.location().split('?')[0];
+    if ((path === '/' || path.startsWith('/fantasy')) && !document.querySelector('main :focus')) SA.app?.rerender?.();
+  };
+
   api.ready.then(async (mode) => {
     if (mode !== 'api') return;
     await quiet(SA.services.session?.load() || Promise.resolve());
     // Signing in or out changes my team, pass, groups and tickets
-    SA.services.session?.subscribe(() => quiet(Promise.all(['epl'].filter((k) => server[k]).map((k) => loadTeam(k).then(() => loadGroups(k))).concat([loadPass(), loadTickets()]))));
+    SA.services.session?.subscribe(() => quiet(Promise.all(['epl'].filter((k) => server[k]).map((k) => loadTeam(k).then(() => loadGroups(k))).concat([loadPass(), loadTickets()]))).then(refreshPage));
     await Promise.all([
       quiet(loadLeague('epl')), quiet(loadPass()), quiet(loadContent()), quiet(loadCommunities()), quiet(loadTickets()),
     ]);
     settleLeague();
     store.set({ liveFantasyAt: Date.now() }, 'fantasy');
+    refreshPage();
   });
 
   SA.services.liveFantasy = { reload: () => Promise.all([loadLeague(key()), loadPass(), loadContent(), loadCommunities(), loadTickets()]) };

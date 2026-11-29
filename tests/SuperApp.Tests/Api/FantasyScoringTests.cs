@@ -3,6 +3,7 @@ using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using Shouldly;
 using SuperApp.Domain.Entities.Fantasy;
+using SuperApp.Domain.Entities.Money;
 using SuperApp.Domain.Entities.Notifications;
 using SuperApp.Domain.Entities.Ops;
 using SuperApp.Domain.Enums;
@@ -41,6 +42,11 @@ public sealed class FantasyScoringTests(FantasyApiFactory api) : IClassFixture<F
         history.GetProperty("overallRank").GetInt32().ShouldBeGreaterThanOrEqualTo(1);
         (await api.DbAsync(db => db.Set<Notification>().AnyAsync(n => n.UserId == userId && n.Title == "Gameweek 9 is complete"))).ShouldBeTrue();
         (await api.DbAsync(db => db.Set<OutboxEvent>().AnyAsync(e => e.Type == "fantasy.gameweek.finished"))).ShouldBeTrue();
+        // The Super Malaab League: the gameweek's best team wins 1,500 Super Points, once (a re-score gives nothing more)
+        (await api.DbAsync(db => db.Set<PointEntry>().CountAsync(p => p.UserId == userId && p.Kind == PointKind.FantasyWeekly && p.Points == 1500))).ShouldBe(1);
+        (await api.DbAsync(db => db.Set<Notification>().AnyAsync(n => n.UserId == userId && n.Title == "You finished #1 in gameweek 9"))).ShouldBeTrue();
+        (await ceo.PostAsync("/api/v1/admin/fantasy/rescore/9?competition=EPL")).Status.ShouldBe(HttpStatusCode.OK);
+        (await api.DbAsync(db => db.Set<PointEntry>().CountAsync(p => p.UserId == userId && p.Kind == PointKind.FantasyWeekly))).ShouldBe(1);
         (await ceo.PostAsync("/api/v1/admin/fantasy/rescore/10?competition=EPL")).Body.Code().ShouldBe("not_finished");
     }
 

@@ -54,18 +54,42 @@
     try { await SA.services.api.post('/me/push-devices', { token, platform: 'android' }); sentFor = me.id; } catch (e) { console.warn('push register', e); }
   };
 
+  /** A short two-note chime (Web Audio, no sound file) for a notification that arrives while the app is open */
+  const chime = () => {
+    try {
+      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      [[880, 0], [1318.5, 0.14]].forEach(([f, at]) => {
+        const o = ctx.createOscillator(), g = ctx.createGain();
+        o.type = 'sine'; o.frequency.value = f; o.connect(g); g.connect(ctx.destination);
+        g.gain.setValueAtTime(0.0001, ctx.currentTime + at);
+        g.gain.exponentialRampToValueAtTime(0.35, ctx.currentTime + at + 0.02);
+        g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + at + 0.35);
+        o.start(ctx.currentTime + at); o.stop(ctx.currentTime + at + 0.4);
+      });
+      setTimeout(() => ctx.close(), 900);
+      navigator.vibrate?.([120, 60, 120]);
+    } catch { /* no audio: the toast still shows */ }
+  };
+
   const start = async () => {
     try {
       let perm = await Push.checkPermissions();
       if (perm.receive === 'prompt' || perm.receive === 'prompt-with-rationale') perm = await Push.requestPermissions();
       if (perm.receive !== 'granted') return;
-      await Push.createChannel({ id: 'default', name: t('Super Malaab notifications'), description: t('Bookings, games, orders and offers'), importance: 4, visibility: 1 }).catch(() => {});
+      // 'alerts' (since 2026-11-29): importance 5 with sound and vibration. Android never changes a channel after it
+      // is made, so a new id is the only way to fix phones whose old 'default' channel was silent.
+      await Push.createChannel({ id: 'alerts', name: t('Super Malaab notifications'), description: t('Bookings, games, orders and offers'), importance: 5, visibility: 1, vibration: true, lights: true, lightColor: '#FF5B14' }).catch(() => {});
       await Push.register();
     } catch (e) { console.warn('push start', e); }
   };
 
   Push.addListener('registration', ({ value }) => { token = value; sentFor = null; send(); });
-  Push.addListener('pushNotificationReceived', () => SA.services.follow?.sync?.());   // the bell shows it at once
+  // With the app open Android shows nothing and plays nothing: chime, show it as a toast and refresh the bell
+  Push.addListener('pushNotificationReceived', (n) => {
+    chime();
+    if (n?.title) SA.ui?.overlay?.toast?.(`${n.title}${n.body ? ` — ${n.body}` : ''}`);
+    SA.services.follow?.sync?.();
+  });
   Push.addListener('registrationError', (e) => console.warn('push registration', e));
   Push.addListener('pushNotificationActionPerformed', ({ notification }) => {
     const link = notification?.data?.link;
