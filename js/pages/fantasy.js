@@ -28,7 +28,7 @@
           </div>
         </div>
         ${team ? `<div class="fx-stats">
-          <div><span class="fx-dim xs">GW${last ? last.gw : meta.gw} points${last?.inPlay ? ' <span class="badge badge-blaze">Live</span>' : ''}</span><b class="num">${last ? last.pts : '–'}</b></div>
+          <div><span class="fx-dim xs">GW${last ? last.gw : meta.gw} points${last?.inPlay ? ' <span class="badge badge-blaze">Live now</span>' : ''}</span><b class="num">${last ? last.pts : '–'}</b></div>
           <div><span class="fx-dim xs">Total points</span><b class="num">${tot.total}</b></div>
           <div><span class="fx-dim xs">Overall rank</span><b class="num">${last?.rank ? fmtNum(last.rank) : '–'}</b></div>
           <div><span class="fx-dim xs">Free transfers</span><b class="num">${team.freeTransfers}</b></div>
@@ -141,7 +141,7 @@
 
   /* ---------- My team (pitch view) ---------- */
   let swapFrom = null;
-  let view = 'pitch';
+  let view = null; // 'points' (the gameweek being played) | 'pitch' | 'list'; null = points while a gameweek is live
 
   const token = (id, team, { bench = false } = {}) => {
     const f = F(), p = f.byId[id];
@@ -173,19 +173,32 @@
       <tbody>${team.xi.map((id) => row(id, 'Starting')).join('')}${team.bench.map((id) => row(id, 'Bench')).join('')}</tbody></table></div>`;
   };
 
-  /** The gameweek being played: each player's points so far (the server adds them for good when the gameweek ends) */
-  const livePanel = (h) => {
-    if (!h?.inPlay) return '';
+  /**
+   * The gameweek being played, like the official game's Points page: the squad that plays it on the pitch, each
+   * player's live points under him (captain ×2 / ×3), the bench below. Final when every match of the gameweek is over.
+   */
+  const pointsToken = (x, { bench = false } = {}) => {
+    const f = F(), p = f.byId[x.id];
+    if (!p) return '';
+    const pts = bench ? x.base : x.pts;
+    return `<button class="ptoken" data-ppid="${x.id}" aria-label="${esc(p.name)}: ${pts} points">
+      <span class="ptoken-kit">${SA.ui.sports.face(p, f.teamById[p.teamId], bench ? 46 : 54, p.pos === 'GK')}${x.mult > 1 ? `<i class="cap">${x.mult === 3 ? '×3' : 'C'}</i>` : ''}</span>
+      <span class="ptoken-name">${esc(short(p.name))}</span>
+      <span class="ptoken-sub ptoken-pts ${x.minutes ? '' : 'is-waiting'}">${pts}</span>
+    </button>`;
+  };
+  const pointsView = (h) => {
     const f = F();
-    const row = (x) => { const p = f.byId[x.id]; if (!p) return ''; return `<li><span class="row grow">${SA.ui.sports.face(p, f.teamById[p.teamId], 28, p.pos === 'GK')}<span><b class="small">${esc(p.name)}</b>${x.mult > 1 ? ` <span class="badge">${x.mult === 3 ? '×3' : 'C'}</span>` : ''}<span class="xs muted" style="display:block">${x.minutes ? `${x.minutes}′` : 'Not played yet'}</span></span></span><b class="num">${x.pts}</b></li>`; };
-    const xi = h.picks.filter((x) => x.mult > 0).sort((a, b) => a.slot - b.slot), bench = h.picks.filter((x) => x.mult === 0).sort((a, b) => a.slot - b.slot);
-    return `<div class="panel panel-pad">
-      <div class="row-between"><h2 class="h4">Gameweek ${h.gw}</h2><span class="badge badge-blaze">Live</span></div>
-      <p class="xs muted" style="margin-top:4px">Points so far. They are final when every match of the gameweek is over.</p>
-      <div class="row-between" style="margin-top:10px"><span class="small soft">Your points</span><b class="h3 num">${h.pts}</b></div>
-      <ul class="mini-bookings" style="margin-top:8px">${xi.map(row).join('')}</ul>
-      ${bench.length ? `<details style="margin-top:8px"><summary class="small soft">Substitutes</summary><ul class="mini-bookings">${bench.map((x) => row({ ...x, pts: x.base })).join('')}</ul></details>` : ''}
-    </div>`;
+    const xi = h.picks.filter((x) => x.slot <= 11), bench = h.picks.filter((x) => x.slot > 11).sort((a, b) => a.slot - b.slot);
+    const rows = ['GK', 'DEF', 'MID', 'FWD'].map((pos) => xi.filter((x) => f.byId[x.id]?.pos === pos).sort((a, b) => a.slot - b.slot));
+    return `<div class="fx-live-head"><div><span class="xs">Gameweek ${h.gw}</span> <span class="badge badge-blaze">Live now</span></div>
+        <div class="fx-live-total"><b class="num">${h.pts}</b><span class="xs">Points so far</span></div>${h.hits ? `<span class="xs"><span>transfer cost</span> −${h.hits}</span>` : ''}</div>
+      <div class="fx-pitch">
+        <svg class="fx-pitch-lines" viewBox="0 0 100 140" preserveAspectRatio="none" aria-hidden="true"><g fill="none" stroke="rgba(255,255,255,.35)" stroke-width=".4"><rect x="3" y="3" width="94" height="134"/><line x1="3" y1="70" x2="97" y2="70"/><circle cx="50" cy="70" r="11"/><rect x="25" y="3" width="50" height="18"/><rect x="38" y="3" width="24" height="7"/><rect x="25" y="119" width="50" height="18"/><rect x="38" y="130" width="24" height="7"/></g></svg>
+        ${rows.map((r) => `<div class="fx-row">${r.map((x) => pointsToken(x)).join('')}</div>`).join('')}
+      </div>
+      <div class="fx-bench"><span class="xs fx-bench-label">Substitutes</span><div class="fx-row">${bench.map((x, i) => `<div class="bench-slot"><span class="xs muted">${i === 0 ? 'GK' : i}</span>${pointsToken(x, { bench: true })}</div>`).join('')}</div></div>
+      <p class="xs muted" style="margin-top:12px">Points update after every match. They are final when every match of the gameweek is over.</p>`;
   };
 
   /** First visit: one line, three icon steps, two buttons and a preview of a team — no wall of text */
@@ -218,18 +231,20 @@
       if (!team) return header('team') + onboarding();
       const hist = team.history || [];
       const cap = f.byId[team.captain], vice = f.byId[team.vice];
+      const now = hist.at(-1)?.inPlay ? hist.at(-1) : null;
+      const shown = (view === 'points' && !now) || !view ? (now ? 'points' : 'pitch') : view;
       return `${header('team')}
       <div class="container fx-body">
         <div class="fx-team-layout">
           <div>
             <div class="row-between wrap" style="margin-bottom:14px">
-              <div class="tabs" role="tablist"><button class="tab" data-view="pitch" aria-selected="${view === 'pitch'}">Pitch view</button><button class="tab" data-view="list" aria-selected="${view === 'list'}">List view</button></div>
-              <label class="sort-select"><span class="small soft">Formation</span><select class="select" id="formation" style="width:auto">${f.D.rules.formations.map((fm) => `<option ${fm === f.formationOf(team.xi) ? 'selected' : ''}>${fm}</option>`).join('')}</select></label>
+              <div class="tabs" role="tablist">${now ? `<button class="tab" data-view="points" aria-selected="${shown === 'points'}">Points</button>` : ''}<button class="tab" data-view="pitch" aria-selected="${shown === 'pitch'}">${now ? 'Pick team' : 'Pitch view'}</button><button class="tab" data-view="list" aria-selected="${shown === 'list'}">List view</button></div>
+              ${shown === 'points' ? '' : `<label class="sort-select"><span class="small soft">Formation</span><select class="select" id="formation" style="width:auto">${f.D.rules.formations.map((fm) => `<option ${fm === f.formationOf(team.xi) ? 'selected' : ''}>${fm}</option>`).join('')}</select></label>`}
             </div>
-            ${team.live ? chipsPanel(team) : ''}
+            ${team.live && shown !== 'points' ? chipsPanel(team) : ''}
             <div class="swap-hint small" ${swapFrom ? '' : 'hidden'}>${icon('swap', 16)} <span>Pick a highlighted player to swap with <b>${swapFrom ? esc(f.byId[swapFrom].name) : ''}</b>.</span> <button class="link" data-cancel-swap>Cancel</button></div>
-            ${view === 'pitch' ? pitchView(team) : listView(team)}
-            <p class="xs muted" style="margin-top:12px">Tap a player to view stats, change captain or substitute. Changes save automatically until the deadline.</p>
+            ${shown === 'points' ? pointsView(now) : shown === 'pitch' ? pitchView(team) : listView(team)}
+            ${shown === 'points' ? '' : `<p class="xs muted" style="margin-top:12px">Tap a player to view stats, change captain or substitute. Changes save automatically until the deadline.</p>`}
           </div>
           <aside class="stack" style="--gap:16px">
             <div class="panel panel-pad">
@@ -237,7 +252,6 @@
               <div class="armband"><span class="cap">C</span>${SA.ui.sports.face(cap, f.teamById[cap.teamId], 34, cap.pos === 'GK')}<span class="grow"><b class="small">${esc(cap.name)}</b><span class="xs muted" style="display:block">${team.activeChip === 'triplecaptain' ? 'Scores triple points (Triple Captain)' : 'Scores double points'}</span></span></div>
               <div class="armband"><span class="cap vice">V</span>${SA.ui.sports.face(vice, f.teamById[vice.teamId], 34, vice.pos === 'GK')}<span class="grow"><b class="small">${esc(vice.name)}</b><span class="xs muted" style="display:block">Takes over if the captain doesn’t play</span></span></div>
             </div>
-            ${livePanel(hist.at(-1))}
             <div class="panel panel-pad">
               <div class="row-between"><h2 class="h4">Your gameweeks</h2><span class="xs muted">${hist.length ? `${hist.length} played` : `Started GW${team.createdGW}`}</span></div>
               ${hist.length ? `<div class="gw-bars" style="margin-top:14px">${hist.map((h) => `<div class="gw-bar" title="GW${h.gw}: ${h.pts} pts"><span style="height:${Math.max(6, h.pts * 1.3)}px" class="${h.pts >= 60 ? 'is-high' : ''}"></span><i class="xs">${h.gw}</i></div>`).join('')}</div>
@@ -262,6 +276,8 @@
       el.addEventListener('click', (e) => {
         const v = e.target.closest('[data-view]');
         if (v) { view = v.dataset.view; SA.app.rerender(); return; }
+        const pp = e.target.closest('[data-ppid]');
+        if (pp) { openPlayer(pp.dataset.ppid); return; }
         const chip = e.target.closest('[data-chip]');
         if (chip) { playChip(chip.dataset.chip); return; }
         if (e.target.closest('[data-cancel-swap]')) { swapFrom = null; SA.app.rerender(); return; }

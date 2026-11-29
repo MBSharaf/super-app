@@ -35,6 +35,12 @@
     'Started GW{0}': 'بدأ من الجولة {0}',
     'Pick a highlighted player to swap with': 'اختار لاعب من المتعلّم عليهم علشان تبدّل مع',
     // Live points while a gameweek is played (2026-11-29)
+    'Live now': 'لايف',
+    'Points': 'النقاط',
+    'Pick team': 'اختار التشكيلة',
+    'Points so far': 'نقطك لحد دلوقتي',
+    'transfer cost': 'خصم التبديلات',
+    'Points update after every match. They are final when every match of the gameweek is over.': 'النقط بتتحدّث بعد كل ماتش، وبتتثبّت لما كل ماتشات الجولة تخلص.',
     'Points so far. They are final when every match of the gameweek is over.': 'دي نقطك لحد دلوقتي، وبتتثبّت لما كل ماتشات الجولة تخلص.',
     'Your points': 'نقطك',
     'Not played yet': 'لسه ملعبش',

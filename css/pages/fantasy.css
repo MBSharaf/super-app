@@ -190,3 +190,12 @@ tr.clickable { cursor: pointer; }
 .cmp-list li.is-common { background: var(--turf-tint); }
 @media (max-width: 640px) { .cmp-grid { grid-template-columns: minmax(0, 1fr); } }
 .fdr { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 6px; }
+
+/* Points tab while a gameweek is played (like the official game): live points under each player */
+.fx-live-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; padding: 12px 16px;
+  border-radius: 16px; background: var(--turf); color: #fff; }
+.fx-live-head .xs { color: rgba(255,255,255,.8); font-weight: 700; }
+.fx-live-total { display: grid; justify-items: center; line-height: 1; }
+.fx-live-total b { font-size: 2rem; font-weight: 800; }
+.ptoken-sub.ptoken-pts { font-size: 13px; font-weight: 800; padding: 3px 6px; background: #37003c0d; background: rgba(13,20,17,.9); }
+.ptoken-sub.ptoken-pts.is-waiting { background: rgba(255,255,255,.88); color: var(--ink-3); }
