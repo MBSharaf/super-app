@@ -121,9 +121,16 @@ chmod 700 /usr/local/bin/supermalaab-migrate
 
 step "Site files"
 rm -rf $BASE/site.new && mkdir -p $BASE/site.new
-for f in css js models vendor icons index.html 404.html og-image.png robots.txt sitemap.xml manifest.json sw.js offline.html llms.txt; do
+for f in css js models vendor icons index.html 404.html og-image.png robots.txt sitemap.xml manifest.json sw.js offline.html llms.txt SuperMalaab.mobileconfig; do
   [ -e "$f" ] && cp -r "$f" $BASE/site.new/
 done
+# The iPhone app profile is signed with the site's certificate, so iOS shows it as "Verified" (unsigned if there is none)
+CERT=/etc/letsencrypt/live/supermalaab.com
+if [ -f $BASE/site.new/SuperMalaab.mobileconfig ] && [ -f $CERT/fullchain.pem ]; then
+  openssl smime -sign -signer $CERT/cert.pem -inkey $CERT/privkey.pem -certfile $CERT/chain.pem -nodetach -outform der \
+    -in $BASE/site.new/SuperMalaab.mobileconfig -out $BASE/site.new/SuperMalaab.signed 2>/dev/null \
+    && mv $BASE/site.new/SuperMalaab.signed $BASE/site.new/SuperMalaab.mobileconfig || echo "iPhone profile left unsigned"
+fi
 rm -rf $BASE/site.old; [ -d $BASE/site ] && mv $BASE/site $BASE/site.old; mv $BASE/site.new $BASE/site
 chown -R supermalaab:supermalaab $BASE/app $BASE/site $BASE/keys $BASE/storage $BASE/logs $BASE/emails
 

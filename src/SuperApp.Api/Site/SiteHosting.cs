@@ -20,7 +20,7 @@ public static class SiteHosting
     public const string DefaultBasePath = "/super-app";
     private const string LegacyBasePath = "/super-app";
     private static readonly string[] Folders = ["css", "js", "models", "vendor", "icons"];
-    private static readonly string[] RootFiles = ["index.html", "404.html", "og-image.png", "robots.txt", "sitemap.xml", "manifest.json", "sw.js", "offline.html", "llms.txt"];
+    private static readonly string[] RootFiles = ["index.html", "404.html", "og-image.png", "robots.txt", "sitemap.xml", "manifest.json", "sw.js", "offline.html", "llms.txt", "SuperMalaab.mobileconfig"];
 
     public static WebApplication UseSuperAppSite(this WebApplication app)
     {
@@ -182,6 +182,8 @@ public static class SiteHosting
         ".xml" => "application/xml",
         ".json" => "application/manifest+json",
         ".js" => "text/javascript; charset=utf-8",
+        // The iPhone app (a Home Screen web clip): Safari offers to install it only with this type
+        ".mobileconfig" => "application/x-apple-aspen-config",
         _ => "text/plain; charset=utf-8",
     };
 

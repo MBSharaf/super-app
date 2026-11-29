@@ -1,0 +1,154 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- Super Malaab for iPhone: a Home Screen web clip that opens supermalaab.com full screen, like an app.
+     Served at /SuperMalaab.mobileconfig; tools/vps-deploy.sh signs it with the site's certificate. -->
+<plist version="1.0">
+<dict>
+  <key>PayloadContent</key>
+  <array>
+    <dict>
+      <key>FullScreen</key>
+      <true/>
+      <key>Icon</key>
+      <data>
+iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAYAAAA9zQYyAAAWBUlEQVR4nO2dB3iUVdbH/+/MpGdK
+EpLQdVEhobdQPkSQokgRWVGsgEqzrT6rfrqu+z27ru2zYEFZsRdQENTPEguKICBFauhSQltZTE9I
+Mkmmfc+5M3ecFEIymUDmvufnM0+YyWTmNfm9Z85777nnauZWCR4wjCIYzvUBMEwoYaEZpWChGaVg
+oRmlYKEZpWChGaVgoRmlYKEZpWChGaVgoRmlYKEZpWChGaVgoRmlYKEZpWChGaVgoRmlYKEZpWCh
+GaVgoRmlYKEZpWChGaVgoRmlYKEZpWChGaVgoRmlYKEZpWChGaVgoRmlYKEZpWChGaVgoRmlYKEZ
+pWChGaVgoRmlYKEZpWChGaVgoRmlYKEZpWChGaUwnesDYM4uGt0071eJ2wOoslklC60DNPoo9hns
+cAOVLsDpM5gejjICkRpg1AC3T/BwhYVWHKPmlbfE4b2fFAmkmzWkRkGEZZcH2FfmwclKoMIBRBiB
+OGP4Rm0WWmFMGlDoAKwRwDVtNdzYTkMfi4Z20YCR/vJkrAcorgIO2j34JgdYcsKDnSUexFLUNniF
+Dyc03utbPTTfV4rKV7bW8FS6AelW34Mip6ieVhhoaMB3q3QAbx334G973Sh0AlbT7+lJOMBCKyiz
+G0CFC/h7ZwP+2sWrt8vp+77vgjDwolAEal+KQSkKIoGsQg9mbvNgU7EHCRHhIzULrRgaALsLeK2n
+AdMv0OCqqH5R2BCcbsAU6U1Fxm9wY32RB2ZTeKQfPA6tWM5c4gAe7eKVucrujbiNkVm8jgFwUu5t
+Aj7NMKB9tDfih4Ms4XCMTAMgcYscwITWGh7srMFZAUQYmnZyOF1AqxjgnV4GkcaEQYBmoVWAAjDl
+uJYIYG66wZti1MiTg5baAQxvreHWDpqI/vRYS4YjtAJQSlHqBMYka7jQ6r0AbGyacTroZTxuYGYH
+TUzAuNCyYaEVgcS7qZ0W8rRAjHo4gd42DYMSNHHihOpkaQ5Y6DCH3HJ4gMRIiEkTze0dmgslFJUN
+JmCATYPb3bKlacnHxjQAkpdqMzrFakiO8qYHzfVH7WPxvl9Lvjjkqe8mogWEQ4OYcqsbj9sD8R/N
+YDTDBWGbKCDSBLidoY/Q4uU8QMcYFlpJgUlc+kpyOp1OuFwuEbUqKypOK2xUVBSMRiMiIiKqye92
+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
+aUmUocYOWJrc+M8ldrmMjI5Gr5698PCDD4kSVCrYD2ZSR/4/vLdoIaZNn4aEpESxtwujuNByVfeE
+iRPx+Sf/59+vJJghsrqWYNFyLWrxRcVBWTt34FB2No4cOSL2KCTo/ZKSkpDWpYuYwBk0YJBYhCvT
+i2BkljOQDqcTQ4YNxY6dO6ptWs8oKrS4CLTb0adXL2R+9oX4aA9FTbJs/FKz3VdjaMr6RBmdP/xo
+CW644TrYkpPh4rWF6m9JIbojVVRi7BVjkZSY5I9sTRU6UGT5moGvXfP1A7uMSomDHS2R70FDfU88
+9SSiYmNFLz1GB6McFAXNNisee+JxUTNRWlZaa/+/piLLRUlQ/8iHT3h5k9+TEzWhKOyn3Wt3caqh
+r5RDIlZxFxWhW7fueGPBaxg0YKA/aobT2C3VV9Nw39vvvYtbZ9zK9c/1ED5/1SAgcamHxf4D+8U2
+abT/n8yBw6HDJx2r3KDznfffE9sxW2w2vgjUq9AEpRlx8fFC4kf++rB/t1Y54kHCtMRRArn7FR3n
+4//7JGbePls0biRa+ol4LlE65QhEXpCVFBeLbqOzZs7CQ/c/gJTklHq78Z/L3nYHDx3Cnx+4D198
+9hksSYn+5zCnRzdCS+TSp1PFxeh43nkYP3Yc5sycjR7dq7f+IkKxSjuY7qMUnZ99fi7mvvg8cnNz
+kcC7yDYY3QlNiM76JqPo6GkvLUWs2YxLhw3HnJmzMHrkqFplnaEUPHCojwgcxis5VYI1a9fi6bnP
+YvWKlYhLsIrpde5j13B0KXTNNISEoSlsmram6ekB/TMwZPBgZGRk4KILL6o1XR64k9WZ5A5MEeqa
+kAns4L9q1UocyM6G0WiAxWwJiwvXloauhQ5ERsqy8jIxKUNQQ8QLOnVCRsYAXDH6cnTp3BmdO3du
+Uikp1TDn5eeLLeCok+jKH1fhYHY2PC4nomLjEBMdXS0NYRoHC32a1l90llPRD/XWcFRWigIjc7wZ
+aWlpSLQloFOnTmjbug3OP/98dOzYsVa0psBKd6mgqaCgQLzelq2bsW//fuTn5SMvN4ee5ZeYd8EK
+DSx0fb8cugWMelAKYK+ww0kVdJRXu9yAyQhDPRHbTZV4VHVHL2EyifycUhgaW5bDhpxWhA4lazlC
+BUXVmvUScbFxfsHliu36hAzMmcVzKf8OuNBkQgsL3Ugam9tyLnx2UX6mkNEXLDSjFCw0oxQsNKMU
+LDSjFCw0oxQsNKMULDSjFCw0oxQsNKMULDSjFCw0oxQsNKMULDSjFCw0oxQsNKMULDSjFCw0oxQs
+NKMULDSjFCw0oxQsNKMULDSjFCw0oxQsNKMULDSjFCw0oxQsNKMULDSjFCw0oxQsNKMULDSjFCw0
+oxQsNKMULDSjFCw0oxQsNKMULDSjFCw0oxQsNKMULDSjFCw0oxQsNKMULDSjFCw0oxQsNKMULDSj
+FCw0oxQsNKMULDSjFCw0oxQsNKMULDSjFCw0A5X4f2HjHleMtz1yAAAAAElFTkSuQmCC
+      </data>
+      <key>IsRemovable</key>
+      <true/>
+      <key>Label</key>
+      <string>Super Malaab</string>
+      <key>PayloadDescription</key>
+      <string>Adds Super Malaab to your Home Screen.</string>
+      <key>PayloadDisplayName</key>
+      <string>Super Malaab</string>
+      <key>PayloadIdentifier</key>
+      <string>com.supermalaab.webclip.app</string>
+      <key>PayloadType</key>
+      <string>com.apple.webClip.managed</string>
+      <key>PayloadUUID</key>
+      <string>8E2F6C1A-4B7D-4E39-9A51-3C0D7F6B2E14</string>
+      <key>PayloadVersion</key>
+      <integer>1</integer>
+      <key>Precomposed</key>
+      <true/>
+      <key>URL</key>
+      <string>https://supermalaab.com/</string>
+    </dict>
+  </array>
+  <key>PayloadDescription</key>
+  <string>Installs the Super Malaab app on your iPhone: book pitches and padel courts, find players, play fantasy and shop.</string>
+  <key>PayloadDisplayName</key>
+  <string>Super Malaab</string>
+  <key>PayloadIdentifier</key>
+  <string>com.supermalaab.webclip</string>
+  <key>PayloadOrganization</key>
+  <string>Super Malaab</string>
+  <key>PayloadRemovalDisallowed</key>
+  <false/>
+  <key>PayloadType</key>
+  <string>Configuration</string>
+  <key>PayloadUUID</key>
+  <string>5B9D3A7E-2C41-4F8B-B6E0-91A7D4C3F258</string>
+  <key>PayloadVersion</key>
+  <integer>1</integer>
+</dict>
+</plist>

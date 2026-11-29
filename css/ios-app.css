@@ -1,0 +1,13 @@
+/* "Get the app" card for iPhone (js/components/iosApp.js) */
+.ia { display: grid; gap: 14px; }
+.ia p { margin: 0; color: var(--ink-2); line-height: 1.55; }
+.ia-hero { display: flex; align-items: center; gap: 14px; }
+.ia-hero img { width: 64px; height: 64px; border-radius: 16px; box-shadow: var(--shadow-2); }
+.ia-hero div { display: grid; gap: 2px; }
+.ia-hero b { font-size: 1.1rem; }
+.ia-steps { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.ia-step { display: flex; align-items: flex-start; gap: 10px; font-size: .92rem; line-height: 1.45; }
+.ia-step svg { vertical-align: -2px; }
+.ia-n { flex: none; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 99px; background: var(--turf-tint); color: var(--turf); font-weight: 800; font-size: .8rem; }
+.ia-manual summary { cursor: pointer; color: var(--ink-3); font-weight: 700; }
+.ia-manual[open] summary { margin-bottom: 10px; }
