@@ -332,6 +332,7 @@
   SA.ui.chatbot.init();
   SA.ui.promoPop?.init();
   SA.ui.pointsPop?.init();
+  SA.ui.guide?.init();
   // Real mode (the server's site): clear the demo records the services added while loading, before the first page
   SA.services.db.scrubDemo();
   router.onChange((m) => render(m));

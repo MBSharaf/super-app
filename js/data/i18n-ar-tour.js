@@ -1,0 +1,42 @@
+/** Arabic dictionary — the welcome tour for new visitors (2026-11-29). */
+(function (SA) {
+  const D = SA.data.i18nAr;
+  const add = (o) => Object.entries(o).forEach(([k, v]) => { if (!(k in D.strings)) D.strings[k] = v; });
+  add({
+    'Welcome to Super Malaab': 'أهلًا بيك في سوبر ملعب',
+    'Take a quick tour of the app. It takes less than a minute.': 'تعالى نلف لفة سريعة في الأبلكيشن، مش هتاخد دقيقة.',
+    'Football or padel': 'كورة ولا بادل',
+    'Switch between football and padel. The whole page follows your choice.': 'بدّل بين الكورة والبادل، والصفحة كلها بتتغير على حسب اختيارك.',
+    'Book in a few taps': 'احجز في كام ضغطة',
+    'Pick a pitch or a padel court near you, choose the hour and pay a small deposit. The rest is paid at the pitch.': 'اختار ملعب أو ملعب بادل قريب منك، حدد الساعة وادفع عربون صغير، والباقي تدفعه في الملعب.',
+    'Everything in one place': 'كل حاجة في مكان واحد',
+    'Pitches, padel, players, matches and more. Every part of the app is one tap away.': 'ملاعب، بادل، لاعيبة، ماتشات وغيرهم. أي حاجة في الأبلكيشن على بعد ضغطة واحدة.',
+    'Find players for your game': 'لاقي لاعيبة لماتشك',
+    'Missing players? Post your match, or join a game that needs one more player.': 'ناقصك لاعيبة؟ انشر ماتشك، أو انضم لماتش ناقصه لاعب.',
+    'Premier League fantasy': 'فانتازي الدوري الإنجليزي',
+    'Pick your squad, join leagues with your friends and win prizes every gameweek.': 'اختار فريقك، ادخل دوريات مع صحابك واكسب جوايز كل جولة.',
+    'Live matches': 'الماتشات لايف',
+    'Fixtures, live scores and tables. Follow your favourite clubs and get match alerts.': 'المواعيد والنتايج لايف والترتيب. تابع أنديتك المفضلة وخلّي التنبيهات توصلك.',
+    'The shop': 'المتجر',
+    'Sports gear and printed designs from our sellers, delivered to your door.': 'لبس وأدوات رياضية وتصميمات مطبوعة من البياعين بتوعنا، لحد باب بيتك.',
+    'Your wallet and points': 'محفظتك ونقطك',
+    'You earn 1 point for every pound you spend. Your balance and points are here.': 'بتاخد نقطة على كل جنيه بتصرفه. رصيدك ونقطك هنا.',
+    'Notifications': 'الإشعارات',
+    'Booking confirmations, match updates and offers arrive here.': 'تأكيد الحجوزات وأخبار الماتشات والعروض بتوصلك هنا.',
+    'Move around the app': 'اتنقّل في الأبلكيشن',
+    'Use this bar to go to any section at any time.': 'من الشريط ده تقدر تروح أي قسم في أي وقت.',
+    'The menu': 'القائمة',
+    'Your bookings, orders, profile, help and settings. You can play this tour again from here.': 'حجوزاتك وطلباتك وبروفايلك والمساعدة والإعدادات. وتقدر تشغّل الجولة دي تاني من هنا.',
+    'Need help?': 'محتاج مساعدة؟',
+    'Our assistant answers your questions any time, day or night.': 'المساعد بتاعنا بيرد على أسئلتك في أي وقت، بالليل أو بالنهار.',
+    'You’re ready!': 'كده إنت جاهز!',
+    'Book your first game now.': 'احجز أول ماتش ليك دلوقتي.',
+    'Book a pitch': 'احجز ملعب',
+    'Start the tour': 'ابدأ الجولة',
+    'Skip': 'تخطي',
+    'Previous step': 'السابق',
+    'Next': 'التالي',
+    'Close the tour': 'اقفل الجولة',
+    'Take the tour': 'جولة تعريفية',
+  });
+})(window.SA);

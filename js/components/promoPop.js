@@ -41,7 +41,7 @@
     return cfg.items.filter((p) => p.active && !closed.includes(p.id) && !(p.forNonSellers && seller) && !(p.link && SA.core.isPaused?.(p.link))
       && !(p.link && path !== '/' && p.link.replace(/^#/, '').split('?')[0] === path));
   };
-  const busy = () => document.hidden || !!document.querySelector('#overlay-root .modal, #overlay-root .drawer, .wa.is-open, .cookie-bar') || document.querySelector('input:focus, textarea:focus, select:focus');
+  const busy = () => document.hidden || document.body.classList.contains('gt-on') || !!document.querySelector('#overlay-root .modal, #overlay-root .drawer, .wa.is-open, .cookie-bar') || document.querySelector('input:focus, textarea:focus, select:focus');
 
   const schedule = (sec) => { clearTimeout(timer); timer = setTimeout(next, sec * 1000); };
   const next = () => {

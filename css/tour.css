@@ -1,0 +1,26 @@
+/* Welcome tour (js/components/tour.js): dimmed page, a lit "hole" over one part, and a card with Back / Next */
+.gt { position: fixed; inset: 0; z-index: 1100; pointer-events: none; }
+.gt-block { position: absolute; inset: 0; pointer-events: auto; }
+.gt-hole { position: fixed; border-radius: 16px; box-shadow: 0 0 0 9999px rgba(10, 20, 16, .66), 0 0 0 3px var(--blaze); pointer-events: none;
+  transition: top .35s var(--ease), left .35s var(--ease), width .35s var(--ease), height .35s var(--ease), box-shadow .3s; }
+.gt-hole.is-center { top: 50% !important; left: 50% !important; width: 0 !important; height: 0 !important; box-shadow: 0 0 0 9999px rgba(10, 20, 16, .72); }
+.gt-card { position: fixed; width: min(340px, calc(100vw - 24px)); padding: 18px 18px 16px; border-radius: 20px; pointer-events: auto;
+  background: var(--surface); color: var(--ink); box-shadow: var(--shadow-3); border-top: 4px solid var(--turf); animation: gt-in .32s var(--ease-spring); }
+.gt-card h2 { margin: 10px 0 6px; }
+.gt-card p { margin: 0; color: var(--ink-2); line-height: 1.55; }
+.gt-top { display: flex; align-items: center; gap: 10px; }
+.gt-ico { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 12px; background: var(--turf-tint); color: var(--turf); }
+.gt-count { flex: 1; color: var(--ink-3); font-weight: 700; letter-spacing: .04em; }
+.gt-x { display: grid; place-items: center; width: 32px; height: 32px; border: 0; border-radius: 10px; background: transparent; color: var(--ink-3); cursor: pointer; }
+.gt-x:hover { background: var(--surface-3); color: var(--ink); }
+.gt-dots { display: flex; gap: 5px; margin: 14px 0 12px; flex-wrap: wrap; }
+.gt-dots i { width: 7px; height: 7px; border-radius: 99px; background: var(--line); transition: width .25s var(--ease), background .25s; }
+.gt-dots i.past { background: var(--turf-2); }
+.gt-dots i.on { width: 22px; background: var(--blaze); }
+.gt-btns { display: flex; justify-content: space-between; gap: 10px; }
+.gt-btns .btn-primary { margin-inline-start: auto; }
+[dir="rtl"] .gt-btns .btn-primary svg { transform: scaleX(-1); }
+@keyframes gt-in { from { opacity: 0; transform: translateY(10px) scale(.96); } }
+@media (prefers-reduced-motion: reduce) { .gt-hole { transition: none; } .gt-card { animation: none; } }
+[data-theme="dark"] .gt-card { background: var(--surface-2, #16201b); }
+body.gt-on .ball3d, body.gt-on .ball3d-impact { visibility: hidden; }

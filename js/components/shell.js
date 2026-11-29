@@ -105,7 +105,7 @@
 
   /** Mobile menu: account card, an icon grid of everything you can do, your stuff, then settings. Short labels, no descriptions. */
   const EXPLORE = [['pitches', 'Pitches'], ['padel', 'Padel'], ['players', 'Players'], ['fantasy', 'Fantasy'], ['matches', 'Matches'], ['shop', 'Shop'], ['tournaments', 'Cups'], ['community', 'Community']];
-  const MORE = [['#/players/new', 'plus', 'Post a match'], ['#/sell', 'shirtPlain', 'Sell on Super Malaab'], ['#/alerts', 'bell', 'Free-slot alerts'], ['#/help', 'help', 'Help center'], ['#/support', 'message', 'Contact support']];
+  const MORE = [['#/players/new', 'plus', 'Post a match'], ['#/sell', 'shirtPlain', 'Sell on Super Malaab'], ['#/alerts', 'bell', 'Free-slot alerts'], ['#/help', 'help', 'Help center'], ['#/support', 'message', 'Contact support'], ['#/?tour=1', 'sparkle', 'Take the tour']];
   const menuBody = (path, live) => {
     const s = store.get(); const u = s.user;
     const row = ([h, ic, l]) => `<a href="${h}" class="mnu-row" data-close><span class="mnu-row-ico">${icon(ic, 19)}</span><span class="grow">${l}</span>${icon('chevronRight', 16)}</a>`;
