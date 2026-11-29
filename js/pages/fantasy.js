@@ -28,9 +28,9 @@
           </div>
         </div>
         ${team ? `<div class="fx-stats">
-          <div><span class="fx-dim xs">GW${last ? last.gw : meta.gw} points</span><b class="num">${last ? last.pts : '–'}</b></div>
+          <div><span class="fx-dim xs">GW${last ? last.gw : meta.gw} points${last?.inPlay ? ' <span class="badge badge-blaze">Live</span>' : ''}</span><b class="num">${last ? last.pts : '–'}</b></div>
           <div><span class="fx-dim xs">Total points</span><b class="num">${tot.total}</b></div>
-          <div><span class="fx-dim xs">Overall rank</span><b class="num">${last ? fmtNum(last.rank) : '–'}</b></div>
+          <div><span class="fx-dim xs">Overall rank</span><b class="num">${last?.rank ? fmtNum(last.rank) : '–'}</b></div>
           <div><span class="fx-dim xs">Free transfers</span><b class="num">${team.freeTransfers}</b></div>
           <div><span class="fx-dim xs">Bank</span><b class="num">${fantasyPrice(meta.budget - f.cost(team.squad))}</b></div>
           ${live() ? `<span class="btn btn-blaze fx-sim" style="pointer-events:none">${icon('check', 16)} Team saved for GW${meta.gw}</span>` : `<button class="btn btn-blaze fx-sim" data-simulate title="Plays every GW${meta.gw} fixture and scores your team">${icon('play', 16)} Simulate GW${meta.gw}</button>`}
@@ -173,6 +173,21 @@
       <tbody>${team.xi.map((id) => row(id, 'Starting')).join('')}${team.bench.map((id) => row(id, 'Bench')).join('')}</tbody></table></div>`;
   };
 
+  /** The gameweek being played: each player's points so far (the server adds them for good when the gameweek ends) */
+  const livePanel = (h) => {
+    if (!h?.inPlay) return '';
+    const f = F();
+    const row = (x) => { const p = f.byId[x.id]; if (!p) return ''; return `<li><span class="row grow">${SA.ui.sports.face(p, f.teamById[p.teamId], 28, p.pos === 'GK')}<span><b class="small">${esc(p.name)}</b>${x.mult > 1 ? ` <span class="badge">${x.mult === 3 ? '×3' : 'C'}</span>` : ''}<span class="xs muted" style="display:block">${x.minutes ? `${x.minutes}′` : 'Not played yet'}</span></span></span><b class="num">${x.pts}</b></li>`; };
+    const xi = h.picks.filter((x) => x.mult > 0).sort((a, b) => a.slot - b.slot), bench = h.picks.filter((x) => x.mult === 0).sort((a, b) => a.slot - b.slot);
+    return `<div class="panel panel-pad">
+      <div class="row-between"><h2 class="h4">Gameweek ${h.gw}</h2><span class="badge badge-blaze">Live</span></div>
+      <p class="xs muted" style="margin-top:4px">Points so far. They are final when every match of the gameweek is over.</p>
+      <div class="row-between" style="margin-top:10px"><span class="small soft">Your points</span><b class="h3 num">${h.pts}</b></div>
+      <ul class="mini-bookings" style="margin-top:8px">${xi.map(row).join('')}</ul>
+      ${bench.length ? `<details style="margin-top:8px"><summary class="small soft">Substitutes</summary><ul class="mini-bookings">${bench.map((x) => row({ ...x, pts: x.base })).join('')}</ul></details>` : ''}
+    </div>`;
+  };
+
   /** First visit: one line, three icon steps, two buttons and a preview of a team — no wall of text */
   const onboarding = () => `
     <div class="container section-tight">
@@ -222,16 +237,17 @@
               <div class="armband"><span class="cap">C</span>${SA.ui.sports.face(cap, f.teamById[cap.teamId], 34, cap.pos === 'GK')}<span class="grow"><b class="small">${esc(cap.name)}</b><span class="xs muted" style="display:block">${team.activeChip === 'triplecaptain' ? 'Scores triple points (Triple Captain)' : 'Scores double points'}</span></span></div>
               <div class="armband"><span class="cap vice">V</span>${SA.ui.sports.face(vice, f.teamById[vice.teamId], 34, vice.pos === 'GK')}<span class="grow"><b class="small">${esc(vice.name)}</b><span class="xs muted" style="display:block">Takes over if the captain doesn’t play</span></span></div>
             </div>
+            ${livePanel(hist.at(-1))}
             <div class="panel panel-pad">
               <div class="row-between"><h2 class="h4">Your gameweeks</h2><span class="xs muted">${hist.length ? `${hist.length} played` : `Started GW${team.createdGW}`}</span></div>
               ${hist.length ? `<div class="gw-bars" style="margin-top:14px">${hist.map((h) => `<div class="gw-bar" title="GW${h.gw}: ${h.pts} pts"><span style="height:${Math.max(6, h.pts * 1.3)}px" class="${h.pts >= 60 ? 'is-high' : ''}"></span><i class="xs">${h.gw}</i></div>`).join('')}</div>
-                <table class="table" style="margin-top:12px"><thead><tr><th>GW</th><th class="r">Pts</th><th class="r">Rank</th></tr></thead><tbody>${hist.slice().reverse().slice(0, 5).map((h) => `<tr><td>${h.gw}</td><td class="r num strong">${h.pts}</td><td class="r num">${fmtNum(h.rank)}</td></tr>`).join('')}</tbody></table>`
+                <table class="table" style="margin-top:12px"><thead><tr><th>GW</th><th class="r">Pts</th><th class="r">Rank</th></tr></thead><tbody>${hist.slice().reverse().slice(0, 5).map((h) => `<tr><td>${h.gw}</td><td class="r num strong">${h.pts}</td><td class="r num">${h.rank ? fmtNum(h.rank) : "–"}</td></tr>`).join('')}</tbody></table>`
                 : live() ? `<p class="small soft" style="margin-top:8px">Your team is confirmed and plays from GW${f.meta().gw}. You can still change players, captain and lineup until the deadline. Points are added automatically after the real matches.</p>`
                 : `<p class="small soft" style="margin-top:8px">Your first gameweek is GW${team.createdGW}. Use <b>Simulate GW${f.meta().gw}</b> above to play it now and see your points.</p>`}
             </div>
             <div class="panel panel-pad">
               <h2 class="h4">Leagues</h2>
-              <ul class="mini-bookings">${f.privateGroups().slice(0, 3).map((g) => { const me = f.standings(g).find((r) => r.isMe); return `<li><a href="#/fantasy/league/${g.id}"><span class="grow"><b class="small">${esc(g.name)}</b><span class="xs muted" style="display:block">${g.members.length + (g.members.includes(SA.services.user.me().name) ? 0 : 1)} managers</span></span><span class="num strong">${me ? '#' + me.rank : ''}</span></a></li>`; }).join('')}</ul>
+              <ul class="mini-bookings">${f.officialLeagues().filter((l) => l.kind === 'official' && l.joined).map((l) => { const me = f.standings(l).find((r) => r.isMe); return `<li><a href="#/fantasy/league/${l.id}"><span class="grow"><b class="small">${esc(l.name)}</b><span class="xs muted" style="display:block">${fmtNum(l.participants)} managers</span></span><span class="num strong">${me ? '#' + me.rank : ''}</span></a></li>`; }).join('')}${f.privateGroups().slice(0, 3).map((g) => { const me = f.standings(g).find((r) => r.isMe); return `<li><a href="#/fantasy/league/${g.id}"><span class="grow"><b class="small">${esc(g.name)}</b><span class="xs muted" style="display:block">${g.members.length + (g.members.includes(SA.services.user.me().name) ? 0 : 1)} managers</span></span><span class="num strong">${me ? '#' + me.rank : ''}</span></a></li>`; }).join('')}</ul>
               <a class="btn btn-outline btn-block btn-sm" style="margin-top:12px" href="#/fantasy/leagues">All leagues</a>
             </div>
           </aside>

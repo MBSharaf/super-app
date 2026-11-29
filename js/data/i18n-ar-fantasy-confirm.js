@@ -34,5 +34,11 @@
     'Simulate GW{0}': 'شغّل الجولة {0}',
     'Started GW{0}': 'بدأ من الجولة {0}',
     'Pick a highlighted player to swap with': 'اختار لاعب من المتعلّم عليهم علشان تبدّل مع',
+    // Live points while a gameweek is played (2026-11-29)
+    'Points so far. They are final when every match of the gameweek is over.': 'دي نقطك لحد دلوقتي، وبتتثبّت لما كل ماتشات الجولة تخلص.',
+    'Your points': 'نقطك',
+    'Not played yet': 'لسه ملعبش',
+    'Substitutes': 'الاحتياطي',
+    '{0}′': '{0}′',
   });
 })(window.SA);

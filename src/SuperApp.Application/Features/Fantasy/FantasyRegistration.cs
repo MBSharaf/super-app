@@ -20,6 +20,7 @@ public static class FantasyRegistration
         services.AddScoped<IFantasyAdminService, FantasyAdminService>();
         services.AddScoped<Football.ICompetitionsAdminService, Football.CompetitionsAdminService>();
         services.AddScoped<IFantasyGroupsService, FantasyGroupsService>();
+        services.AddScoped<IFantasyLiveService, FantasyLiveService>();
         services.AddScoped<IFantasyLeaguesAdminService, FantasyLeaguesAdminService>();
         services.AddScoped<Content.IContentService, Content.ContentService>();
         services.AddScoped<Content.IMatchesService, Content.MatchesService>();

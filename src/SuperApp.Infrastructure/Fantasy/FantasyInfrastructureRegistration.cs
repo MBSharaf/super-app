@@ -25,6 +25,7 @@ public static class FantasyInfrastructureRegistration
         services.AddScoped<IFantasyReader, FantasyReader>();
         services.AddScoped<IFantasyTeamRepository, FantasyTeamRepository>();
         services.AddScoped<IFantasyGroupRepository, FantasyGroupRepository>();
+        services.AddScoped<IFantasyLiveRepository, FantasyLiveRepository>();
         services.AddScoped<IFantasyPassRepository, FantasyPassRepository>();
         services.AddScoped<ISponsorRepository, SponsorRepository>();
         services.AddScoped<IPrizeVouchers, PrizeVouchers>();

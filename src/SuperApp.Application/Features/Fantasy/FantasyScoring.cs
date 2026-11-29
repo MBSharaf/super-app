@@ -122,6 +122,26 @@ public static class FantasyScoring
         return new TeamScore(scored.Sum(s => s.Points), scored, captain?.PlayerId);
     }
 
+    /// <summary>
+    /// Points so far while the gameweek is played (the official game's live view): no automatic substitutions yet (a
+    /// starter's match may still be to come), the bench counts only with Bench Boost, and the captain is doubled unless
+    /// his match is over without him playing (then the vice-captain). The scoring job does the final sum.
+    /// </summary>
+    public static TeamScore LivePoints(IReadOnlyList<ScoringPick> picks, IReadOnlyDictionary<long, PlayerGameweek> players, string? chip)
+    {
+        var missed = (long id) => players.TryGetValue(id, out var p) && p.Minutes <= 0;
+        var captain = picks.FirstOrDefault(p => p.IsCaptain && !missed(p.PlayerId)) ?? picks.FirstOrDefault(p => p.IsViceCaptain && !missed(p.PlayerId));
+        var captainFactor = chip == TripleCaptainChip ? 3 : 2;
+        var scored = picks.Select(p =>
+        {
+            var counts = p.Slot <= 11 || chip == BenchBoostChip;
+            var multiplier = !counts ? 0 : captain?.PlayerId == p.PlayerId ? captainFactor : 1;
+            var points = players.TryGetValue(p.PlayerId, out var g) ? g.Points : 0;
+            return new ScoredPick(p.PlayerId, p.Slot, multiplier, points, points * multiplier);
+        }).ToList();
+        return new TeamScore(scored.Sum(s => s.Points), scored, captain?.PlayerId);
+    }
+
     /// <summary>Each starter who did not play is replaced by the first bench player who played and keeps the formation valid.</summary>
     private static List<ScoringPick> AutoSubstitute(IReadOnlyList<ScoringPick> picks, Func<long, bool> played)
     {

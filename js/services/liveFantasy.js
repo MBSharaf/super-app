@@ -77,7 +77,7 @@
   };
 
   /** Server team → the local team the squad and lineup pages edit. */
-  const toLocalTeam = (t, history) => {
+  const toLocalTeam = (t, history, now) => {
     const picks = t.picks.slice().sort((a, b) => a.slot - b.slot);
     return {
       id: `FT-${t.id}`, apiId: t.id, name: t.name, squad: picks.map((p) => pid(p.playerId)), xi: picks.filter((p) => p.slot <= 11).map((p) => pid(p.playerId)),
@@ -86,7 +86,12 @@
       history: (history?.gameweeks || []).map((g) => ({
         gw: g.gameweek, pts: g.points, raw: g.points + g.transfersCost, hits: g.transfersCost, rank: history.overallRank || g.rank || 0, gwRank: g.rank || 0,
         captain: pid(g.picks.find((p) => p.isCaptain)?.playerId), xi: g.picks.filter((p) => p.multiplier > 0).map((p) => pid(p.playerId)),
-      })),
+      })).concat(now?.gameweek ? [{
+        // The gameweek being played: points so far (the server adds them for good when every match is over)
+        gw: now.gameweek, pts: now.points, raw: now.points + now.transfersCost, hits: now.transfersCost, rank: history?.overallRank || 0, gwRank: 0, inPlay: true,
+        captain: pid(now.picks.find((p) => p.multiplier > 1)?.playerId), xi: now.picks.filter((p) => p.multiplier > 0).map((p) => pid(p.playerId)),
+        picks: now.picks.map((p) => ({ id: pid(p.playerId), slot: p.slot, mult: p.multiplier, base: p.basePoints, pts: p.points, minutes: p.minutes })),
+      }] : []),
       live: true,
     };
   };
@@ -106,15 +111,18 @@
     if (!signedIn()) return null;
     try {
       const t = await api.get(`/fantasy/${k}/team`);
-      const h = await quiet(api.get(`/fantasy/${k}/team/history`));
+      const [h, now] = await Promise.all([quiet(api.get(`/fantasy/${k}/team/history`)), quiet(api.get(`/fantasy/${k}/team/live`))]);
       sellPrices(k, t);
-      setF(k, { team: toLocalTeam(t, h) });
+      setF(k, { team: toLocalTeam(t, h, now) });
       return t;
     } catch (e) {
       if (e.status === 404 || e.status === 401) { setF(k, { team: null }); return null; }
       throw e;
     }
   };
+
+  /** The Super Malaab League: every team, live points included (public, so visitors see it too). */
+  const loadSuperLeague = async (k) => { S(k).league = await quiet(api.get(`/fantasy/${k}/league`)); };
 
   const loadGroups = async (k) => {
     if (!signedIn()) return;
@@ -131,7 +139,7 @@
     server[k] = { competition: boot.competition, groups: null, tables: {} };
     applyBootstrap(k, boot, fixtures);
     await loadTeam(k);
-    await loadGroups(k);
+    await Promise.all([loadGroups(k), loadSuperLeague(k)]);
   };
 
   const loadPass = async () => {}; // no Fantasy Pass any more: every league is free
@@ -160,8 +168,9 @@
     joined: g.joined, code: g.inviteCode,
   });
 
+  const grandRows = (k) => (S(k)?.league?.rows || []).map((r) => ({ name: r.isMe ? (store.get().user?.name || r.manager) : r.manager, team: r.team, total: r.totalPoints, gw: r.gameweekPoints, isMe: r.isMe, rank: r.rank }));
   const grandOf = (k) => ({
-    id: `grand-${k}`, name: 'Super Malaab League', kind: 'official', participants: S(k)?.groups?.overall.managers || 0,
+    id: `grand-${k}`, name: 'Super Malaab League', kind: 'official', participants: S(k)?.league?.managers || S(k)?.groups?.overall.managers || 0, standings: grandRows(k), inPlay: !!S(k)?.league?.live,
     prizeValue: 0, scope: 'Every gameweek', from: 1, blurb: 'Super Malaab’s own league, run by the Super Malaab team. Everyone who builds a team is in it. The top 3 of every gameweek win Super Points.', color: 'ink',
     prizes: demo.fantasy.weeklyPoints().map((p, i) => [`${['1st', '2nd', '3rd'][i]} every gameweek`, `${p.toLocaleString()} Super Points`]), joined: !!fstate(k).team,
   });
@@ -239,7 +248,7 @@
     group(id) {
       if (!live()) return demo.fantasy.group(id);
       const apiId = Number(String(id).replace(/^(pg|og)-/, ''));
-      if (String(id).startsWith('grand-')) return { ...grandOf(key()), standings: [] };
+      if (String(id).startsWith('grand-')) return grandOf(key());
       if (!S()?.groups) return null;
       const g = [...S().groups.mine, ...S().groups.official].find((x) => x.id === apiId);
       if (!g) return null;

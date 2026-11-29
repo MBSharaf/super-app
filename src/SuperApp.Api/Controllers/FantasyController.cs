@@ -14,7 +14,7 @@ namespace SuperApp.Api.Controllers;
 /// for changes; with none left the answer is 423 <c>deadline_passed</c>.
 /// </summary>
 [Route("api/v1/fantasy")]
-public sealed class FantasyController(IFantasyService fantasy, IFantasyTeamService teams) : ApiControllerBase
+public sealed class FantasyController(IFantasyService fantasy, IFantasyTeamService teams, IFantasyLiveService live) : ApiControllerBase
 {
     [HttpGet("competitions")]
     [OutputCache(PolicyName = PublicCache.Read)]
@@ -83,6 +83,15 @@ public sealed class FantasyController(IFantasyService fantasy, IFantasyTeamServi
     [Authorize]
     [HttpGet("{comp}/team/history")]
     public async Task<ActionResult<object>> History(string comp, CancellationToken ct) => Ok(await teams.HistoryAsync(comp, ct));
+
+    /// <summary>My points so far in the gameweek being played (gameweek null = none in play for my team) — 404 no_team.</summary>
+    [Authorize]
+    [HttpGet("{comp}/team/live")]
+    public async Task<ActionResult<object>> Live(string comp, CancellationToken ct) => Ok(await live.MyLiveAsync(comp, ct));
+
+    /// <summary>The Super Malaab League: every team, by total points including the gameweek in play (top 100 and me).</summary>
+    [HttpGet("{comp}/league")]
+    public async Task<ActionResult<object>> League(string comp, CancellationToken ct) => Ok(await live.LeagueAsync(comp, ct));
 }
 
 /// <summary>
