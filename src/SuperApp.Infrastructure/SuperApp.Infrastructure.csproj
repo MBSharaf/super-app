@@ -28,6 +28,8 @@
     <PackageReference Include="QRCoder" />
     <PackageReference Include="QuestPDF" />
     <PackageReference Include="SkiaSharp" />
+    <!-- The native Skia library for the Linux server (image re-encoding of uploads); Windows/macOS ship with SkiaSharp -->
+    <PackageReference Include="SkiaSharp.NativeAssets.Linux.NoDependencies" />
   </ItemGroup>
 
 </Project>
