@@ -1,5 +1,59 @@
 # Yeeda × Super Malaab — feasibility study (2026-11-30)
 
+> **Superseded by section 0 (v2).** The owner pointed out that we have no users yet, so the 200k ask in sections 3–4 cannot be justified.
+
+## 0. v2 — the founding-partner pilot (current offer)
+
+**The rule:** do not sell an audience we do not have. Sell three things we can guarantee in the contract:
+1. the tournament on the ground: 32 teams, about 320 players, matches every night;
+2. a fixed amount of paid reach that we buy and report;
+3. being first.
+
+The price covers our cash costs only. The profit for us is the case study, the player sign-ups and the content.
+
+| | Cash (EGP) | In kind |
+|---|---|---|
+| **Fixed (write this)** | **75,000** | 2,000–3,000 bottles (players, the final) |
+| **Floor** | **50,000** | bottles |
+| **Performance bonus** (paid after the final report) | +10,000 for each extra 100,000 impressions above the guaranteed 250,000, **capped at +40,000** | — |
+
+If we deliver nothing extra, Yeeda pays only the fixed amount. The bonus is paid only on reported results.
+
+**What Yeeda gets:**
+- Naming: "Yeeda Ramadan Cup by Super Malaab".
+- **Only drink brand** in the tournament.
+- Tasting at every match: 320 players plus spectators.
+- **250,000 guaranteed impressions** (paid boost, with a report).
+- 5 reels: the draw, 3 weekly highlights, the final.
+- Logo on the bracket, bibs, banners, the trophy and the app's tournament page.
+- A Yeeda promo code, plus a final report (impressions, photos, players).
+
+**Value for Yeeda:**
+
+| Item | Value (EGP) |
+|---|---|
+| 250k impressions | 25,000–55,000 |
+| Tasting (event access) | 40,000–70,000 |
+| 5 reels | 35,000–75,000 |
+| Naming rights | 30,000–50,000 |
+| **Total** | **≈ 130,000–250,000** |
+
+This is about 2–3× the fixed price, so it is an easy yes for them.
+
+**Our side (lean budget, 32 teams):**
+- Costs: about 149,000 EGP.
+- Income: 96,000 from entry fees + 75,000 fixed = **+22,000**, plus up to 40,000 bonus.
+- At the 50,000 floor: about −3,000, i.e. break-even.
+  - Cut prizes to 35k, or ask Yeeda for in-kind prizes (product hampers, gift cards).
+
+**Fallback, if they won't pay cash:** Official Drink only.
+- In-kind drinks plus 25,000 EGP.
+- Then we look for a second sponsor for the cup name.
+
+---
+
+# Original v1 (kept for reference)
+
 The sponsor that replied is **Yeeda Egypt** (instagram.com/yeedaegypt). It asked for packages, reach and the Ramadan Tournament timeline.
 All figures are estimates. Numbers to confirm are marked **[confirm]**.
 
