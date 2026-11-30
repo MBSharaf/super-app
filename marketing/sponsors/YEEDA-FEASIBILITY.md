@@ -1,0 +1,112 @@
+# Yeeda × Super Malaab — feasibility study (2026-11-30)
+
+The sponsor that replied is **Yeeda Egypt** (instagram.com/yeedaegypt). It asked for packages, reach and the Ramadan Tournament timeline.
+All figures are estimates. Numbers to confirm are marked **[confirm]**.
+
+## 1. Who Yeeda is (what we found)
+- **Product:** a ready-to-drink iced tea brand in Egypt, in the new Asian "fruit tea" style. Flavours:
+  - peach oolong,
+  - pomelo jasmine,
+  - green plum green tea,
+  - lemon black tea,
+  - tropical black tea,
+  - jelly teas.
+- **Price:** 300 ml for about 29–31 EGP, 500 ml for about 40 EGP (Amazon Egypt).
+- **Stage:** new to the market. We found no press coverage, no list of distributors and no published sponsorships. Their Instagram needs a login, so we could not read follower counts **[confirm: followers, post count, where they are sold]**.
+- **The market they are entering:**
+  - Ready-to-drink tea in Egypt is a niche that is still growing.
+  - **Lipton leads by far**, and local brands such as The Leaf are gaining ground.
+  - Supermarkets are the main sales channel.
+  - Rising prices limit how many people buy.
+
+**What this means for the deal:**
+- A new brand fighting Lipton needs **people to taste it**, **to be seen**, and **to sell in places beyond the supermarket**.
+- Its budget is probably mid-size, not a Lipton budget. It is buying **trial and buzz**, not brand reminders.
+- Young men who play football and padel, thirsty after the match and after iftar, are exactly the people it needs to try the product.
+
+## 2. What Yeeda gets (value delivered)
+
+Package: **"Yeeda Ramadan Cup by Super Malaab" — Title + Official Drink**.
+
+| What Yeeda gets | Amount | Market value (EGP) | How we value it |
+|---|---|---|---|
+| Guaranteed impressions (organic + our paid boost) | 1,000,000 | 100,000 – 215,000 | Meta CPM in Egypt is about 100–215 EGP |
+| Tasting at every match and the final | ~2,500–4,000 people over 30 nights, ~60 matches | 40,000 – 70,000 | What a brand pays a sampling agency for an event and audience like this |
+| Branded content: reels (draw, weekly highlights, final) + posts | 8 reels + 8 posts | 60,000 – 120,000 | We charge about 7,500–15,000 per piece (a media outlet charges 60,000 for one) |
+| Name on the cup, logo on the bracket, results, the app's tournament page, bibs, banners and trophy | 6 weeks | 30,000 – 50,000 | Naming rights |
+| In the app: banner and pop-up, plus the booking-confirmation screen | 2 months | 40,000 | Our list price, 20,000 per month |
+| **Only drink brand** (no Lipton, no other drinks) | whole tournament | worth extra | Exclusivity |
+| Trackable sales: a Yeeda promo code in the app and in the reels, plus a report at the end | — | — | Lets them see a return |
+| **Total value** | | **≈ 270,000 – 495,000** | |
+
+## 3. What Yeeda pays, and why
+
+| | Cash (EGP) | In kind |
+|---|---|---|
+| **List price (write this)** | **200,000** | + 3,000 bottles for players and the final |
+| **Target** | 160,000 – 180,000 | + bottles |
+| **Floor (do not go below)** | **120,000** | + bottles |
+
+**Why 200,000:**
+- It is **about 40–70% of the value** they receive, so Yeeda pays about 1 EGP for every 1.5–2.5 EGP of value. Sponsors expect at least 1.5×.
+- It covers the tournament's cost gap (section 4) and leaves a profit.
+- It is below our standard Title list price (250,000), because Yeeda is a new, mid-size brand.
+- For Yeeda, the bottles cost about 12–15 EGP each **[estimate]**. That is about 36–45k for them, and it saves us buying drinks.
+
+**If they say it is too much:**
+1. **Remove pieces, do not lower the price:**
+   - 1,000,000 impressions → 600,000.
+   - 8 reels → 5.
+   - Drop the in-app placement.
+   - Lean Title = **140,000 EGP**.
+2. Or offer **Official Drink Partner** (not Title): **90,000 EGP + bottles**, floor 60,000. The cup then stays free for another Title sponsor.
+3. Add a **Founding Partner** clause: next season at the same price, plus first refusal on the summer tournament.
+
+## 4. Is it worth it for us? (tournament budget, 32 teams)
+
+| Item (EGP) | Lean | Full |
+|---|---|---|
+| Pitch hours (60 × 600–900) | 36,000 | 54,000 |
+| Referees | 18,000 | 30,000 |
+| Prizes | 40,000 | 80,000 |
+| Trophies, medals, bibs, banners | 10,000 | 20,000 |
+| Photo and video | 15,000 | 30,000 |
+| Paid boost (to deliver the 1M impressions) | 30,000 | 50,000 |
+| Drinks | 0 (Yeeda) | 0 (Yeeda) |
+| **Costs** | **149,000** | **264,000** |
+| Entry fees (32 × 3,000) | 96,000 | 96,000 |
+
+| Yeeda pays | Lean result | Full result |
+|---|---|---|
+| 200,000 | **+147,000** | **+32,000** |
+| 160,000 | **+107,000** | −8,000 |
+| 120,000 (floor) | **+67,000** | −48,000 |
+
+**Verdict: feasible.**
+- At the list or target price, we profit in the lean budget and break even or profit in the full one.
+- At the floor, run the lean budget only, with prizes of 40k.
+- Beyond the money, the first known brand on our first tournament brings:
+  - a case study for the next sponsors,
+  - 320 players who sign up on Super Malaab,
+  - content for a whole month.
+
+**Risks:**
+1. **Delivering 1M impressions.** The paid boost covers it; at 150 EGP per 1,000 impressions, the worst case costs about 150k. Keep it at 600k if the budget is lean.
+2. **Pitch hours in Ramadan nights.** These are peak hours; book with partner pitches early **[confirm]**.
+3. **Payment risk.** Take 50% on signing and 50% before Ramadan.
+4. **Exclusivity.** Players bringing their own drinks is fine, but no other brand gets visibility.
+
+## 5. Questions to ask Yeeda (on the call)
+1. What is your goal for Ramadan: tasting, sales, or followers?
+2. Where are you sold today (Amazon, supermarkets, delivery apps), and which cities?
+3. What budget did you plan for Ramadan activations?
+4. Can you send products, and a team for tasting?
+
+## Sources
+- Amazon Egypt, iced tea (Yeeda listings): https://www.amazon.eg/-/en/b?ie=UTF8&node=26903816031
+- Euromonitor, RTD tea in Egypt: https://www.euromonitor.com/rtd-tea-in-egypt/report
+- Statista, RTD tea Egypt: https://statista.com/outlook/cmo/non-alcoholic-drinks/ready-to-drink-rtd-coffee-tea/ready-to-drink-rtd-tea/egypt
+- The Leaf, local iced tea: https://sceneeats.com/Fresh/We-Give-You-Egypt-s-First-Local-Iced-Tea-Brand-The-Leaf
+- Lipton Ice Tea launch (sampling in the mix): https://www.warc.com/content/article/lipton_ice_tea_launch_campaign/111253
+- Coca-Cola university tour (40k crowd): https://www.zawya.com/en/press-release/companies-news/coca-cola-combines-food-music-fun-and-sustainability-in-its-first-edition-of-coca-cola-bites-and-beats-food-festival-yyd4aitg
+- Pricing research: `marketing/sponsors/PRICING-2026-11.md`
