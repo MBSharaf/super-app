@@ -1,22 +1,25 @@
-# Reply to Yeeda — short version. Fill the [ ] before sending.
+# Reply to Yeeda — short version (football + padel). Fill the [ ] before sending.
 
-**Subject:** Yeeda Ramadan Cup — Founding Partnership
+**Subject:** Yeeda Ramadan Series — Founding Partnership
 
 Dear [Name],
 
 Thank you for your interest. Super Malaab (supermalaab.com) is a new website and mobile app for booking football and padel courts and joining tournaments. We're launching now, so instead of user numbers we offer guaranteed deliverables, reported at the end.
 
-**Yeeda Ramadan Cup by Super Malaab:** 32 teams (about 320 players), matches every night after iftar, from [week 1 of Ramadan] to the final in [the last 10 days].
+**Yeeda Ramadan Series by Super Malaab** — two tournaments, nightly after iftar, from [week 1 of Ramadan] to the finals in [the last 10 days]:
+- **Football Cup:** 32 teams (about 320 players)
+- **Padel Cup:** 32 pairs (64 players)
 
-**Yeeda gets:**
+**Yeeda gets (both tournaments):**
 - Naming rights, and exclusivity as the only drink brand
-- Tasting at every match and at the final
-- 250,000 guaranteed social impressions, plus 5 branded reels
-- Your logo on the bracket, bibs, banners, trophy and in the app
+- Tasting at every match and at both finals
+- 400,000 guaranteed social impressions, plus 9 branded reels
+- Your logo on the brackets, bibs, banners, trophies and in the app
 - A promo code to track sales, and a final report
 
 **Investment:**
-- EGP 75,000 plus [2,000] bottles
+- **Both tournaments:** EGP 120,000 plus [3,000] bottles
+- **Football only:** EGP 75,000 · **Padel only:** EGP 60,000
 - A bonus of EGP 10,000 for every extra 100,000 impressions, capped at EGP 40,000
 - Payment: 50% on signing, 50% before Ramadan
 

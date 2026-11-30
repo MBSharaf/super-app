@@ -2,7 +2,64 @@
 
 > **Superseded by section 0 (v2).** The owner pointed out that we have no users yet, so the 200k ask in sections 3–4 cannot be justified.
 
-## 0. v2 — the founding-partner pilot (current offer)
+## 00. v3 — football + padel (current offer, replaces the price in section 0)
+
+Super Malaab runs **two Ramadan tournaments**: football (32 teams) and padel (32 pairs, doubles). Assumptions are marked **[confirm]**.
+
+### Padel tournament budget (32 pairs = 64 players)
+
+**Format:** 8 groups of 4, then a knockout of 16 = about 63 matches. To fit the court hours, matches are short: one set, or 2 sets with a super tie-break, about 45 min each.
+
+| Item (EGP) | Lean | Full |
+|---|---|---|
+| Court hours: ~48 h × ~1,000 per hour (the site's open-match price of 375 per player = 1,500 per 90 min) **[confirm with clubs]** | 48,000 | 48,000 |
+| Supervisor / referee | 10,000 | 15,000 |
+| Balls (one new can per match) | 15,000 | 20,000 |
+| Prizes (cash and/or rackets) | 30,000 | 60,000 |
+| Trophies, medals, banners | 8,000 | 12,000 |
+| Photo and video | 15,000 | 25,000 |
+| Extra paid boost (on top of football's) | 10,000 | 15,000 |
+| **Costs** | **136,000** | **195,000** |
+| Entry fees: 32 pairs × 3,000 **[confirm; FIP amateur events charge €25–40 per player ≈ 1,350–2,150 EGP]** | 96,000 | 96,000 |
+
+### Why padel matters for Yeeda
+- Padel players are higher-income and mostly in New Cairo, Sheikh Zayed and the North Coast.
+- They are the ones who buy a 29–40 EGP iced tea. The football crowd brings numbers; padel brings the right buyer.
+- Big brands already sponsor padel in Egypt: Orange, Fawry, Hyde Park, Alfa Romeo, Mashreq. That gives Yeeda a premium image without paying their price.
+
+### Offer to Yeeda (they choose)
+
+| Package | Fixed cash | Floor | Plus |
+|---|---|---|---|
+| Football Cup only | 75,000 | 50,000 | bottles, 250k impressions, 5 reels |
+| Padel Cup only | 60,000 | 45,000 | bottles, 150k impressions, 4 reels |
+| **Both — "Yeeda Ramadan Series"** (recommended) | **120,000** (11% off 135k) | 95,000 | bottles, **400k impressions**, 9 reels, the only drink brand at both |
+
+**Bonus (all packages):** +10,000 EGP for every extra 100,000 impressions above the guarantee, capped at +40,000.
+
+### Our result (lean budget, both tournaments)
+
+**Costs:**
+
+| Item | EGP |
+|---|---|
+| Football | 149,000 |
+| Padel | 136,000 |
+| **Total** | **285,000** |
+
+**Income, and the result at each price:**
+
+| Income | EGP |
+|---|---|
+| Entry fees | 192,000 |
+| + Yeeda at 120,000 | **312,000 → +27,000**, plus up to 40,000 bonus |
+| + Yeeda at 95,000 (floor) | 287,000 → about break-even |
+
+**Second sponsor for padel prizes:** ask a padel gear distributor for rackets in kind. Examples are Smash Trading (Babolat) and local Bullpadel or Head dealers. If they give 30,000 in prizes, the padel cash cost drops by the same amount. Do not give them a drink category; Yeeda keeps drink exclusivity.
+
+---
+
+## 0. v2 — the founding-partner pilot (football only)
 
 **The rule:** do not sell an audience we do not have. Sell three things we can guarantee in the contract:
 1. the tournament on the ground: 32 teams, about 320 players, matches every night;
