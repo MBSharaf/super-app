@@ -52,7 +52,9 @@
     const bal = SA.services.payment.walletBalance();
     const cards = SA.services.payment.savedCards();
     const short = bal < amount;
-    const defaultMethod = short || onlineOnly ? (cards[0] ? `saved:${cards[0].id}` : 'new') : 'wallet';
+    // Demo site with Paymob test payments on (owner, 2026-11-30): online payments go through Paymob's secure page
+    const paymob = onlineOnly && !!SA.services.paymobTest?.on();
+    const defaultMethod = paymob ? 'paymob' : short || onlineOnly ? (cards[0] ? `saved:${cards[0].id}` : 'new') : 'wallet';
     if (onlineOnly) { allowCash = false; allowCOD = false; }
     // Cash on delivery only (store orders while the payment gateway is not ready)
     if (codOnly) return `<fieldset class="pay-methods stack" style="--gap:10px" data-amount="${amount}"><legend class="field-label" style="margin-bottom:10px">Payment method</legend>
@@ -61,8 +63,10 @@
     return `<fieldset class="pay-methods stack" style="--gap:10px" data-amount="${amount}">
       <legend class="field-label" style="margin-bottom:10px">${onlineOnly ? 'Pay online by card' : 'Payment method'}</legend>
       ${onlineOnly ? '' : opt('wallet', `<span class="pay-ico pay-ico-wallet">${icon('wallet', 18)}</span><span class="grow"><b>Super Malaab Wallet</b><span class="xs ${short ? '' : 'muted'}" style="display:block;${short ? 'color:var(--danger)' : ''}">Balance ${money(bal)}${short ? ` — ${money(amount - bal)} short` : ''}</span></span>`)}
-      ${cards.map((c) => opt(`saved:${c.id}`, `<span class="pay-ico">${visaMark}</span><span class="grow"><b>Visa •••• ${esc(c.last4)}</b><span class="xs muted" style="display:block">Expires ${esc(c.exp)}</span></span>`)).join('')}
-      ${opt('new', `<span class="pay-ico pay-ico-new">${icon('card', 18)}</span><span class="grow"><b>New Visa card</b><span class="xs muted" style="display:block">Debit or credit</span></span>`)}
+      ${paymob ? `${opt('paymob', `<span class="pay-ico pay-ico-new">${icon('lock', 18)}</span><span class="grow"><b>Card or mobile wallet — Paymob</b><span class="xs muted" style="display:block">You pay on Paymob’s secure page, then come back here</span></span>`)}
+        <p class="xs muted" data-paymob-note>${icon('lock', 12)} Paymob test mode — no real money is taken. Use one of <a href="https://developers.paymob.com/paymob-docs/need-help/setup-guides/test-credentials" target="_blank" rel="noopener">Paymob’s test cards</a> (name Test Account, expiry 01/39, CVV 123) or the test wallet 01010101010 (PIN and OTP 123456).</p>` : ''}
+      ${paymob ? '' : cards.map((c) => opt(`saved:${c.id}`, `<span class="pay-ico">${visaMark}</span><span class="grow"><b>Visa •••• ${esc(c.last4)}</b><span class="xs muted" style="display:block">Expires ${esc(c.exp)}</span></span>`)).join('')}
+      ${paymob ? '' : opt('new', `<span class="pay-ico pay-ico-new">${icon('card', 18)}</span><span class="grow"><b>New Visa card</b><span class="xs muted" style="display:block">Debit or credit</span></span>`)}
       ${allowCash ? opt('cash', `<span class="pay-ico pay-ico-new">${icon('pitch', 18)}</span><span class="grow"><b>Pay the host at the pitch</b><span class="xs muted" style="display:block">Cash on arrival</span></span>`) : ''}
       ${allowCOD ? opt('cod', `<span class="pay-ico pay-ico-new">${icon('truck', 18)}</span><span class="grow"><b>Cash on delivery</b><span class="xs muted" style="display:block">Pay the courier</span></span>`) : ''}
       ${onlineOnly && !allowVoucher ? '' : `${points ? pointsBlock(name, amount) : ''}<div data-vouchers>${voucherBlock(name)}</div>`}
@@ -124,6 +128,7 @@
     if (v === 'wallet') return { method: 'wallet' };
     if (v === 'cash') return { method: 'cash' };
     if (v === 'cod') return { method: 'cod' };
+    if (v === 'paymob') return { method: 'paymob' };
     if (v.startsWith('saved:')) return { method: 'card', savedCardId: v.slice(6) };
     const f = root.querySelector('.card-form');
     const g = (n) => f.querySelector(`[name="${n}"]`).value;
@@ -145,7 +150,7 @@
    * rejects after showing field errors inline (payment root) or a toast.
    */
   const process = async (task, { root, label = 'Processing payment', methodHint = 'card' } = {}) => {
-    const steps = methodHint === 'wallet' ? ['Checking wallet balance', 'Confirming'] : methodHint === 'cash' || methodHint === 'cod' ? ['Reserving', 'Confirming'] : ['Securing connection', 'Authorising with your bank', 'Confirming'];
+    const steps = methodHint === 'paymob' ? ['Checking the booking', 'Opening Paymob’s secure page'] : methodHint === 'wallet' ? ['Checking wallet balance', 'Confirming'] : methodHint === 'cash' || methodHint === 'cod' ? ['Reserving', 'Confirming'] : ['Securing connection', 'Authorising with your bank', 'Confirming'];
     const m = overlay.open({
       label,
       body: `<div class="processing"><span class="ball-loader" aria-hidden="true"><span class="b"></span><span class="s"></span></span><h2 class="h3">${label}</h2><ol class="proc-steps">${steps.map((s, i) => `<li data-i="${i}">${s}</li>`).join('')}</ol><p class="xs muted">Don’t close this window.</p></div>`,

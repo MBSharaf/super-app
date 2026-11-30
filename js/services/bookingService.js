@@ -17,7 +17,19 @@
    * on single bookings and weekly packages (owner, 2026-11-11: points can be used on every payment).
    */
   const onlineOnly = (payment, { voucher = false } = {}) => {
-    if (payment?.method !== 'card' || (payment.voucher && !voucher)) throw new ApiError('Pitch bookings are paid online by card only.', 'card_only');
+    if (!['card', 'paymob'].includes(payment?.method) || (payment.voucher && !voucher)) throw new ApiError('Pitch bookings are paid online by card only.', 'card_only');
+  };
+  /**
+   * Paymob test payments (demo site only, owner 2026-11-30): before the booking is made, the payer goes to Paymob's page.
+   * The same call runs again when they are back with a paid result (payment.paymob, checked by the server).
+   */
+  const viaPaymob = (fn, args, amount, label) => {
+    const pm = SA.services.paymobTest;
+    if (args.payment?.method !== 'paymob' || args.payment.paymob) return null;
+    if (!pm?.on()) throw new ApiError('Online card payment isn’t available right now.', 'paymob_off');
+    const rest = pm.cardPart(amount, args.payment.voucher);
+    if (rest <= 0) return null;   // the voucher pays everything: nothing to pay on Paymob
+    return pm.checkout({ amount: rest, label, resume: { fn, args } });
   };
   /**
    * Each pitch's owner chooses how players pay (owner's rule, 2026-11-21):
@@ -152,7 +164,10 @@
       if (!freeFor(p, PS().slotsSync(pitchId, date), hour, duration)) throw new ApiError('Someone just booked part of this time. Pick another slot.', 'slot_taken');
       const q = bookingService.quote({ pitchId, date, hour, duration, code, rackets, balls });
       onlineOnly(payment, { voucher: true });
-      const paid = await SA.services.payment.charge({ ...payment, amount: q.deposit, label: `${q.payAtPitch > 0 ? 'Booking deposit' : 'Booking'} — ${p.name}` });
+      const label = `${q.payAtPitch > 0 ? 'Booking deposit' : 'Booking'} — ${p.name}`;
+      const away = viaPaymob('create', { pitchId, date, hour, duration, payment, players, code, waiver, rackets, balls }, q.deposit, label);
+      if (away) return away;
+      const paid = await SA.services.payment.charge({ ...payment, amount: q.deposit, label });
       return request(() => {
         const booking = bookingService._record(p, { date, hour, duration, players, q, paid });
         if (q.promo) SA.services.codes.use(q.promo.id, { discount: q.promo.amount, revenue: q.pitchTotal });
@@ -179,7 +194,10 @@
       if (!q.sessions[0].available) throw new ApiError('Someone just booked the first session. Pick another slot.', 'slot_taken');
       if (q.booked < 2) throw new ApiError('Fewer than two of those weeks are free. Pick another time.', 'slot_taken');
       onlineOnly(payment, { voucher: true });
-      const paid = await SA.services.payment.charge({ ...payment, amount: q.deposit, label: `${q.payAtPitch > 0 ? 'Weekly booking deposit' : 'Weekly booking'} × ${q.booked} — ${p.name}` });
+      const label = `${q.payAtPitch > 0 ? 'Weekly booking deposit' : 'Weekly booking'} × ${q.booked} — ${p.name}`;
+      const away = viaPaymob('createSeries', { pitchId, date, hour, duration, weeks, payment, players, waiver }, q.deposit, label);
+      if (away) return away;
+      const paid = await SA.services.payment.charge({ ...payment, amount: q.deposit, label });
       return request(() => {
         const u = store.get().user || {};
         const seriesId = 'WK-' + Math.random().toString(36).slice(2, 7).toUpperCase();

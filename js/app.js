@@ -62,6 +62,7 @@
     .add('/booking/:id', P.bookingDetail)
     .add('/bookings', P.bookings)
     .add('/pay/:code', P.pay)
+    .add('/payment-result', P.paymentResult)
     .add('/players', P.players)
     .add('/players/new', P.publishMatch)
     .add('/players/:id', P.matchDetail)
@@ -337,5 +338,6 @@
   // Real mode (the server's site): clear the demo records the services added while loading, before the first page
   SA.services.db.scrubDemo();
   router.onChange((m) => render(m));
+  SA.services.paymobTest?.catchReturn();   // back from Paymob's page (demo site): open the result page
   router.start();
 })(window.SA);

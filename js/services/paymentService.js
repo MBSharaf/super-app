@@ -69,6 +69,14 @@
         record({ id: out.id, kind: 'payment', label: p.label, amount: total, method: out.label });
         return earn(out, p, fromVoucher);
       }
+      if (p.method === 'paymob') {
+        // Paid on Paymob's page (test mode); the server checked Paymob's signature and the amount (js/services/paymobTest.js)
+        const pm = p.paymob;
+        if (!pm?.paid || Math.round(pm.amount) !== amount) throw new ApiError('Paymob hasn’t confirmed this payment.', 'not_paid');
+        const out = { id: uid('PAY'), method: 'card', label: via(`Paymob ${pm.card || 'card'} · test`), amount: total, status: 'paid', paymobTx: pm.transactionId };
+        record({ id: out.id, kind: 'payment', label: p.label, amount: total, method: out.label, ref: pm.transactionId });
+        return earn(out, p, fromVoucher);
+      }
       let last4, brand = 'Visa';
       if (p.savedCardId) {
         const c = store.get().savedCards.find((x) => x.id === p.savedCardId);

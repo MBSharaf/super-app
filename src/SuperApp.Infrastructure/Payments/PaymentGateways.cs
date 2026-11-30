@@ -32,7 +32,7 @@ public sealed class PaymobGateway(HttpClient http, IConfiguration configuration)
     public const string BaseAddress = "https://accept.paymob.com/";
 
     /// <summary>The transaction fields Paymob signs, in its order (HMAC-SHA512 of their values joined).</summary>
-    private static readonly string[] SignedFields =
+    public static readonly IReadOnlyList<string> SignedFields =
     [
         "amount_cents", "created_at", "currency", "error_occured", "has_parent_transaction", "id", "integration_id", "is_3d_secure",
         "is_auth", "is_capture", "is_refunded", "is_standalone_payment", "is_voided", "order.id", "owner", "pending",
