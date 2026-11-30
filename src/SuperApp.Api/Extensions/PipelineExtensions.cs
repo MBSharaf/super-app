@@ -29,7 +29,6 @@ public static class PipelineExtensions
         app.UseMiddleware<PublicJsonCompressionMiddleware>();
         app.UseSuperAppSite();
         app.UseRouting();
-        app.UseCors();
 
         app.UseAuthentication();
         app.UseAuthorization();

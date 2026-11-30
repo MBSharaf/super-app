@@ -1,5 +1,5 @@
 /**
- * Back from Paymob (demo site, test mode): #/payment-result. The server checks Paymob's signed result; a paid result
+ * Back from Paymob (demo site, test mode): #/payment-result. The Worker checks Paymob's signed result; a paid result
  * makes the booking that was waiting (js/services/paymobTest.js), a declined one makes nothing.
  */
 (function (SA) {

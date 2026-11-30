@@ -189,25 +189,12 @@ public static class PaymentsInfrastructure
         };
     }
 
-    /// <summary>Paymob TEST payments for the GitHub Pages demo (owner, 2026-11-30); separate from the live gateway above.</summary>
-    private static void AddPaymobSandbox(IServiceCollection services)
-    {
-        services.AddMemoryCache();
-        services.AddScoped<PaymobSandboxService>();
-        services.AddHttpClient<IPaymobSandboxClient, PaymobSandboxClient>(http =>
-        {
-            http.BaseAddress = new Uri(PaymobGateway.BaseAddress);
-            http.Timeout = TimeSpan.FromSeconds(20);
-        });
-    }
-
     public static IServiceCollection AddPayments(this IServiceCollection services, IConfiguration configuration)
     {
         services.AddScoped<IPaymentRepository, PaymentRepository>();
         services.AddScoped<IPayerDirectory, PayerDirectory>();
         services.AddSingleton<IInstaPaySettings, InstaPaySettings>();
         services.AddScoped<InstaPayService>();
-        AddPaymobSandbox(services);
         var mode = GatewayMode(configuration);
         if (mode == "instapay")
         {

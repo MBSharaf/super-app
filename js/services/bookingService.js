@@ -21,7 +21,7 @@
   };
   /**
    * Paymob test payments (demo site only, owner 2026-11-30): before the booking is made, the payer goes to Paymob's page.
-   * The same call runs again when they are back with a paid result (payment.paymob, checked by the server).
+   * The same call runs again when they are back with a paid result (payment.paymob, checked by the Paymob test Worker).
    */
   const viaPaymob = (fn, args, amount, label) => {
     const pm = SA.services.paymobTest;

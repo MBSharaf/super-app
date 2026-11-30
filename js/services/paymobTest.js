@@ -1,11 +1,12 @@
 /**
  * Paymob TEST payments on the demo site (GitHub Pages, no server of its own) — owner, 2026-11-30: the payment gateway
- * team tests Paymob here. The Super Malaab server keeps the keys and talks to Paymob (SA.config.paymobTest.api):
- *   1. checkout(): the server opens a test payment and returns Paymob's checkout page; the booking waits on this device.
+ * team tests Paymob here. A small Cloudflare Worker keeps the test keys and talks to Paymob (SA.config.paymobTest.api,
+ * code in tools/paymob-test-worker/worker.js); the Super Malaab server is not involved (owner's wish).
+ *   1. checkout(): the Worker opens a test payment and returns Paymob's checkout page; the booking waits on this device.
  *   2. The payer pays on Paymob's page (test card or wallet) and Paymob sends them back here with a signed result.
- *   3. resume(): the server checks Paymob's signature (and that this payment was never used); only then the booking
+ *   3. resume(): the Worker checks Paymob's signature, the signed reference and the amount; only then the booking
  *      is made, with the same rules as before. A declined or forged result makes no booking.
- * No real money moves: the server only accepts Paymob's test keys.
+ * No real money moves: the Worker only accepts Paymob's test keys.
  */
 (function (SA) {
   const { ApiError } = SA.services.http;

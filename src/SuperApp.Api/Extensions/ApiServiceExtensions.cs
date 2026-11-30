@@ -37,10 +37,6 @@ public static class ApiServiceExtensions
 
         services.AddSuperAppAuth();
         services.AddSuperAppRateLimits(configuration);
-        // Only the Paymob test endpoints answer other sites, and only the GitHub Pages demo (no cookies are sent)
-        var demo = (configuration["Payments:PaymobTest:AllowedOrigins"] ?? "https://mbsharaf.github.io")
-            .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
-        services.AddCors(o => o.AddPolicy(PaymobTestController.Policy, p => p.WithOrigins(demo).WithMethods("GET", "POST").WithHeaders("Content-Type")));
         services.AddReverseProxy(configuration);
         services.AddOutputCache(o =>
         {

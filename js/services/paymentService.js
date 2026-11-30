@@ -70,7 +70,7 @@
         return earn(out, p, fromVoucher);
       }
       if (p.method === 'paymob') {
-        // Paid on Paymob's page (test mode); the server checked Paymob's signature and the amount (js/services/paymobTest.js)
+        // Paid on Paymob's page (test mode); the Worker checked Paymob’s signature and the amount (js/services/paymobTest.js)
         const pm = p.paymob;
         if (!pm?.paid || Math.round(pm.amount) !== amount) throw new ApiError('Paymob hasn’t confirmed this payment.', 'not_paid');
         const out = { id: uid('PAY'), method: 'card', label: via(`Paymob ${pm.card || 'card'} · test`), amount: total, status: 'paid', paymobTx: pm.transactionId };
