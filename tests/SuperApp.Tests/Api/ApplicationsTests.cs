@@ -123,6 +123,15 @@ public sealed class ApplicationsTests(AccountsApiFactory api) : IClassFixture<Ac
         pitches.Select(p => p.Sport).ShouldBe([Sport.Football, Sport.Padel, Sport.Football]);
         pitches[1].Durations.ShouldBe(CourtDurations.Min60 | CourtDurations.Min90);
         pitches[1].Name.ShouldEndWith("Court 2");
+
+        // Bookable at once: open every day 9 AM to midnight until the owner sets the hours
+        var date = DateOnly.FromDateTime(DateTime.UtcNow.AddDays(3)).ToString("yyyy-MM-dd");
+        foreach (var slug in pitches.Select(p => p.Slug))
+        {
+            var day = (await client.GetAsync($"/api/v1/pitches/{slug}/availability?from={date}&days=1")).Body.Data().GetProperty("days")[0];
+            day.GetProperty("isClosedDay").GetBoolean().ShouldBeFalse(slug);
+        }
+        (await api.DbAsync(db => db.Set<OpeningHour>().CountAsync(h => h.Pitch.Venue.Partner.User.Email == email && h.OpenHour == 9 && h.CloseHour == 24))).ShouldBe(21);
     }
 
     [Fact]

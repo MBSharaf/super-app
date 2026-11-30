@@ -23,6 +23,10 @@ public sealed class AvailabilityReader(AppDbContext db) : IAvailabilityReader
         var id = pitch.Id;
         var hours = await db.Set<OpeningHour>().Where(h => h.PitchId == id)
             .Select(h => new OpeningHourDto(h.DayOfWeek, h.OpenHour, h.CloseHour, h.IsClosed)).ToListAsync(ct);
+        if (hours.Count == 0)
+        {
+            hours = [.. OpeningHourDto.DefaultWeek()];   // no hours set yet: open on the default hours, not closed every day
+        }
         var booked = await db.Set<BookingSlot>().Where(s => s.PitchId == id && s.IsActive && s.Date >= from && s.Date <= to)
             .Select(s => new { s.Date, s.Hour }).ToListAsync(ct);
         var held = await db.Set<SlotHold>().Where(s => s.PitchId == id && s.ExpiresAt > nowUtc && s.Date >= from && s.Date <= to)
