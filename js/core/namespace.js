@@ -40,8 +40,8 @@ window.SA = { core: {}, data: {}, services: {}, ui: {}, pages: {}, config: {
   clubLogos: SA_HTML_FLAGS.logos !== 'off',
   // Paymob TEST payments on the demo site only (owner, 2026-11-30, for the payment gateway team): pitch bookings are paid
   // on Paymob's page; the Super Malaab server keeps the test keys and checks Paymob's signature (js/services/paymobTest.js).
-  // The server's own site (data-server="on") is not affected. Set on: false to go back to the simulated card form.
-  paymobTest: { on: SA_HTML_FLAGS.server !== 'on', api: 'https://supermalaab.com/api/v1/paymob-test' },
+  // Off (owner, 2026-11-30: nothing may be added to the server for this test). Turn on only where the test endpoint runs.
+  paymobTest: { on: false, api: 'https://supermalaab.com/api/v1/paymob-test' },
   // The Super Malaab server marks its pages <html data-server="on">: there the dashboards show only real data (owner,
   // 2026-11-23) and the demo data (pitches, sellers, orders, factories…) is never loaded. GitHub Pages keeps the demo.
   realData: SA_HTML_FLAGS.server === 'on',
