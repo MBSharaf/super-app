@@ -48,7 +48,17 @@ public sealed record PitchCardDto(
     string Sport = "Football",
     bool IsPanoramic = false);
 
-public sealed record OpeningHourDto(int DayOfWeek, int OpenHour, int CloseHour, bool IsClosed);
+public sealed record OpeningHourDto(int DayOfWeek, int OpenHour, int CloseHour, bool IsClosed)
+{
+    public const int DefaultOpen = 9, DefaultClose = 24;
+
+    /// <summary>
+    /// Every day 9 AM to midnight: what a pitch gets until its owner sets its hours (a pitch made from an approved
+    /// application, or one that never had hours), the same hours the partner dashboard shows for it.
+    /// </summary>
+    public static IReadOnlyList<OpeningHourDto> DefaultWeek() =>
+        Enumerable.Range(0, 7).Select(day => new OpeningHourDto(day, DefaultOpen, DefaultClose, false)).ToList();
+}
 
 public sealed record PolicyDto(string Key, string NameEn, string NameAr, int FullRefundHours, int HalfRefundHours, string SummaryEn, string SummaryAr);
 

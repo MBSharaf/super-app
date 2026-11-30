@@ -2,6 +2,7 @@ using System.Text.RegularExpressions;
 using Microsoft.EntityFrameworkCore;
 using SuperApp.Application.Abstractions.Persistence;
 using SuperApp.Application.Features.Applications.Dtos;
+using SuperApp.Application.Features.Pitches;
 using SuperApp.Domain.Entities.Factories;
 using SuperApp.Domain.Entities.Pitches;
 using SuperApp.Domain.Entities.Pod;
@@ -30,6 +31,9 @@ public sealed partial class OnboardingRepository(AppDbContext db) : IOnboardingR
                 Sport = padel ? Sport.Padel : Sport.Football, Durations = padel ? CourtDurations.Min60 | CourtDurations.Min90 : CourtDurations.None,
             };
             pitch.Photos = photoFileIds.Select((fileId, n) => new PitchPhoto { FileId = fileId, SortOrder = n + 1 }).ToList();
+            // Bookable at once on the default hours; the owner changes them in the dashboard
+            pitch.OpeningHours = OpeningHourDto.DefaultWeek()
+                .Select(h => new OpeningHour { DayOfWeek = (byte)h.DayOfWeek, OpenHour = (byte)h.OpenHour, CloseHour = (byte)h.CloseHour }).ToList();
             db.Set<Pitch>().Add(pitch);
         }
     }
