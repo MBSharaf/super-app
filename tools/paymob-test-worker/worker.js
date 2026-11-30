@@ -76,7 +76,7 @@ async function checkout(req, env, h) {
     }),
   });
   const out = await res.json().catch(() => null);
-  if (!res.ok || !out?.client_secret) { console.log('paymob refused', res.status, JSON.stringify(out).slice(0, 300)); return fail(502, 'Paymob refused the payment. Try again.', 'paymob_refused', h); }
+  if (!res.ok || !out?.client_secret) { console.log('paymob refused', res.status, JSON.stringify(out).slice(0, 300)); return fail(502, `Paymob refused the payment (HTTP ${res.status}): ${String(out?.detail || out?.message || JSON.stringify(out) || '').slice(0, 200)}`, 'paymob_refused', h); }
   const url = `${PAYMOB}unifiedcheckout/?publicKey=${encodeURIComponent(env.PAYMOB_PUBLIC_KEY)}&clientSecret=${encodeURIComponent(out.client_secret)}`;
   return ok({ reference, checkoutUrl: url, amount: cents / 100 }, h);
 }
