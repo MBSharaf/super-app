@@ -28,7 +28,8 @@ const hex = (buf) => [...new Uint8Array(buf)].map((b) => b.toString(16).padStart
 const hmac = async (hash, key, text) => hex(await crypto.subtle.sign('HMAC', await crypto.subtle.importKey('raw', enc.encode(key), { name: 'HMAC', hash }, false, ['sign']), enc.encode(text)));
 const same = (a, b) => { if (a.length !== b.length) return false; let d = 0; for (let i = 0; i < a.length; i++) d |= a.charCodeAt(i) ^ b.charCodeAt(i); return d === 0; };
 
-const ready = (env) => /^egy_sk_test_/.test(env.PAYMOB_SECRET_KEY || '') && /^egy_pk_test_/.test(env.PAYMOB_PUBLIC_KEY || '') && !!env.PAYMOB_HMAC && ids(env).length > 0;
+// Keys must be pasted whole: a copy of the masked text (egy_sk_test_••••) is refused here instead of by Paymob.
+const ready = (env) => /^egy_sk_test_[\x21-\x7e]+$/.test(env.PAYMOB_SECRET_KEY || '') && /^egy_pk_test_[\x21-\x7e]+$/.test(env.PAYMOB_PUBLIC_KEY || '') && !!env.PAYMOB_HMAC && ids(env).length > 0;
 const ids = (env) => String(env.PAYMOB_INTEGRATION_IDS || '').split(',').map((s) => parseInt(s.trim(), 10)).filter((n) => n > 0);
 const origins = (env) => String(env.ALLOWED_ORIGINS || 'https://mbsharaf.github.io').split(',').map((s) => s.trim()).filter(Boolean);
 
