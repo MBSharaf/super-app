@@ -8,7 +8,7 @@ Thank you for your interest. Super Malaab (supermalaab.com) is a new website and
 
 **Yeeda Ramadan Series by Super Malaab** — two tournaments, nightly after iftar, from [week 1 of Ramadan] to the finals in [the last 10 days]:
 - **Football Cup:** 32 teams (about 320 players)
-- **Padel Cup:** 32 pairs (64 players)
+- **Padel Cup:** 16 pairs (32 players)
 
 **Yeeda gets (both tournaments):**
 - Naming rights, and exclusivity as the only drink brand
