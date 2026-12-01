@@ -101,13 +101,15 @@ async function webhook(req, env) {
   const raw = await req.text();
   let body = null;
   try { body = JSON.parse(raw); } catch { body = null; }
-  const obj = body?.obj;
-  const given = (new URL(req.url).searchParams.get('hmac') || '').toLowerCase();
-  const valid = !!obj && body.type === 'TRANSACTION' && same(await hmac('SHA-512', env.PAYMOB_HMAC, SIGNED.map((f) => field(obj, f)).join('')), given);
+  // Classic callback: { type: 'TRANSACTION', obj } with ?hmac=; Intention callback: { transaction, intention, hmac, ... }.
+  const obj = body?.type === 'TRANSACTION' ? body.obj : body?.transaction && typeof body.transaction === 'object' ? body.transaction : null;
+  const given = String(new URL(req.url).searchParams.get('hmac') || body?.hmac || '').toLowerCase();
+  const valid = !!obj && !!given && same(await hmac('SHA-512', env.PAYMOB_HMAC, SIGNED.map((f) => field(obj, f)).join('')), given);
   // Diagnostics only: the shape of the callback and Paymob's own decline reason (no card or key data).
   console.log('paymob callback', JSON.stringify({ valid, type, keys: body ? Object.keys(body) : raw.slice(0, 80), hasHmac: !!given,
     ref: obj ? field(obj, 'order.merchant_order_id') : '', tx: obj ? field(obj, 'id') : '', success: obj ? field(obj, 'success') : '',
-    reason: obj ? `${field(obj, 'data.message')} | ${field(obj, 'data.txn_response_code')} | ${field(obj, 'data.acq_response_code')}` : '' }));
+    reason: obj ? ['data.message', 'data.txn_response_code', 'data.acq_response_code', 'data.gateway_integration_pk', 'error_occured', 'pending', 'is_3d_secure', 'integration_id']
+      .map((f) => `${f}=${field(obj, f)}`).join(' | ') : '' }));
   return ok({ received: valid });
 }
 
