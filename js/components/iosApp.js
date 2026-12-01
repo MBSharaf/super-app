@@ -44,12 +44,17 @@
       <button type="button" class="btn btn-primary btn-block" data-ia-copy>${icon('copy', 16)} Copy the link</button>
     </div>`;
 
+  const TOUR_DONE = 'superapp.tour.done';
+  const tourPending = () => { try { return path() === '/' && !localStorage.getItem(TOUR_DONE); } catch { return false; } };
+
   const show = () => {
-    ss.set(SEEN, '1');
-    SA.ui.overlay.open({
+    // Counts as seen only when the visitor closes it: a page re-render closes every overlay, and then the card comes back
+    let closedByUser = false;
+    const m = SA.ui.overlay.open({
       title: 'Get the app on your iPhone',
       body: body(),
       onMount(el) {
+        el.addEventListener('click', (e) => { if (e.target.closest('[data-close]')) { closedByUser = true; ss.set(SEEN, '1'); } });
         el.querySelector('[data-ia-get]')?.addEventListener('click', () => {
           // The link downloads the profile; the card then shows what is left to do in Settings
           setTimeout(() => { el.querySelector('[data-ia-before]').hidden = true; el.querySelector('[data-ia-after]').hidden = false; }, 600);
@@ -60,6 +65,13 @@
         });
       },
     });
+    const esc = (e) => { if (e.key === 'Escape') { closedByUser = true; ss.set(SEEN, '1'); } };
+    addEventListener('keydown', esc);
+    const watch = setInterval(() => {
+      if (m.el.isConnected) return;
+      clearInterval(watch); removeEventListener('keydown', esc);
+      if (!closedByUser) maybe();
+    }, 500);
   };
 
   let waiting = false;
@@ -70,8 +82,11 @@
     let tries = 0;
     const wait = () => {
       if (ss.get(SEEN) || QUIET.test(path())) { waiting = false; return; }
-      const busy = document.hidden || document.body.classList.contains('gt-on') || document.querySelector('#overlay-root .modal, #overlay-root .drawer, .wa.is-open, #boot-splash:not(.bs-out)');
-      if (busy) { if (++tries < 40) setTimeout(wait, 1500); else waiting = false; return; }
+      // The welcome tour goes first on a first visit; the card follows once it has finished
+      const tour = document.body.classList.contains('gt-on') || (tourPending() && tries < 12);
+      if (tour) { tries++; setTimeout(wait, 1500); return; }
+      const busy = document.hidden || document.querySelector('#overlay-root .modal, #overlay-root .drawer, .wa.is-open, #boot-splash:not(.bs-out)');
+      if (busy) { if (++tries < 60) setTimeout(wait, 1500); else waiting = false; return; }
       waiting = false; show();
     };
     setTimeout(wait, 1200);
