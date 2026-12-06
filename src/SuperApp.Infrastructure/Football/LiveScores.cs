@@ -63,9 +63,13 @@ public sealed class FotMobIds
 /// Live scores and minutes of every league for a day, from FotMob's public match list (one call covers all the
 /// competitions, no key). The free fixture sources (TheSportsDB, FPL) update scores late or not at all while a match is on.
 /// </summary>
-public sealed class FotMobLiveFeed(HttpClient http)
+public sealed class FotMobLiveFeed(HttpClient http) : ILiveDayFeed
 {
     public const string BaseAddress = "https://www.fotmob.com/api/data/";
+
+    public bool KeepsFotMobIds => true;
+
+    public TimeSpan LiveEvery => TimeSpan.FromMinutes(1);
 
     public async Task<IReadOnlyList<LiveMatch>> DayAsync(DateOnly day, CancellationToken ct)
     {
@@ -229,7 +233,7 @@ public sealed class LiveScoresJob(IServiceScopeFactory scopes, IHostEnvironment 
         {
             try
             {
-                await RunOnceAsync(stoppingToken);
+                await TickAsync(stoppingToken);
             }
             catch (Exception ex) when (!stoppingToken.IsCancellationRequested)
             {
@@ -237,6 +241,28 @@ public sealed class LiveScoresJob(IServiceScopeFactory scopes, IHostEnvironment 
             }
         }
         while (await timer.WaitForNextTickAsync(stoppingToken));
+    }
+
+    private DateTime lastLive = DateTime.MinValue;
+    private DateTime lastCatchUp = DateTime.MinValue;
+    private readonly ConcurrentDictionary<DateOnly, DateTime> daysChecked = new();
+
+    /// <summary>Each minute: the live pass when its feed allows another call, and every 30 minutes the catch-up pass.</summary>
+    private async Task TickAsync(CancellationToken ct)
+    {
+        using var scope = scopes.CreateScope();
+        var feed = scope.ServiceProvider.GetRequiredService<ILiveDayFeed>();
+        var now = scope.ServiceProvider.GetRequiredService<IClock>().UtcNow;
+        if (now - lastLive >= feed.LiveEvery - TimeSpan.FromSeconds(5))
+        {
+            lastLive = now;
+            await RunOnceAsync(ct);
+        }
+        if (now - lastCatchUp >= TimeSpan.FromMinutes(30))
+        {
+            lastCatchUp = now;
+            await CatchUpAsync(ct);
+        }
     }
 
     public async Task<int> RunOnceAsync(CancellationToken ct)
@@ -252,18 +278,14 @@ public sealed class LiveScoresJob(IServiceScopeFactory scopes, IHostEnvironment 
         {
             return 0;
         }
-        var feed = scope.ServiceProvider.GetRequiredService<FotMobLiveFeed>();
+        var feed = scope.ServiceProvider.GetRequiredService<ILiveDayFeed>();
         var days = rows.SelectMany(f => new[] { DateOnly.FromDateTime(f.KickoffAt), DateOnly.FromDateTime(f.KickoffAt.AddHours(2)) }).Distinct();
-        var live = new List<LiveMatch>();
-        foreach (var day in days)
-        {
-            live.AddRange(await feed.DayAsync(day, ct));
-        }
+        var live = await ReadDaysAsync(feed, days, ct);
         var pairs = LiveMatcher.Pair(rows.Select(f => new LiveMatcher.Ours(f.Id, f.HomeClub.NameEn, f.AwayClub.NameEn, f.KickoffAt)).ToList(), live);
         var alerts = new List<MatchAlert>();
         foreach (var row in rows)
         {
-            if (pairs.TryGetValue(row.Id, out var found))
+            if (feed.KeepsFotMobIds && pairs.TryGetValue(row.Id, out var found))
             {
                 ids.Remember(row.Id, row.Gameweek.Season.Competition.Key, found);
             }
@@ -279,6 +301,55 @@ public sealed class LiveScoresJob(IServiceScopeFactory scopes, IHostEnvironment 
         await db.SaveChangesAsync(ct);
         await TellAsync(scope.ServiceProvider, rows, alerts, now, ct);
         return pairs.Count;
+    }
+
+    private static async Task<List<LiveMatch>> ReadDaysAsync(ILiveDayFeed feed, IEnumerable<DateOnly> days, CancellationToken ct)
+    {
+        var live = new List<LiveMatch>();
+        foreach (var day in days)
+        {
+            live.AddRange(await feed.DayAsync(day, ct));
+        }
+        return live;
+    }
+
+    /// <summary>
+    /// Results the live pass missed (the feed was down, or the match ended while no call was made): matches of the last
+    /// ten days that kicked off over three hours ago and still say "not started" or "live". No alerts for these (they are
+    /// old news). Each day is read at most once every six hours, so a match the feed cannot pair costs little.
+    /// </summary>
+    public async Task<int> CatchUpAsync(CancellationToken ct)
+    {
+        using var scope = scopes.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+        var now = scope.ServiceProvider.GetRequiredService<IClock>().UtcNow;
+        var rows = await db.Set<Fixture>().Include(f => f.HomeClub).Include(f => f.AwayClub)
+            .Where(f => f.Gameweek.Season.IsCurrent && f.KickoffAt >= now.AddDays(-10) && f.KickoffAt < now.AddHours(-3)
+                && (f.Status == FixtureStatus.Scheduled || f.Status == FixtureStatus.Live))
+            .ToListAsync(ct);
+        var days = rows.Select(f => DateOnly.FromDateTime(f.KickoffAt)).Distinct()
+            .Where(d => !daysChecked.TryGetValue(d, out var at) || now - at >= TimeSpan.FromHours(6)).OrderByDescending(d => d).Take(4).ToList();
+        if (days.Count == 0)
+        {
+            return 0;
+        }
+        days.ForEach(d => daysChecked[d] = now);
+        var feed = scope.ServiceProvider.GetRequiredService<ILiveDayFeed>();
+        var pairs = LiveMatcher.Pair(rows.Where(f => days.Contains(DateOnly.FromDateTime(f.KickoffAt)))
+            .Select(f => new LiveMatcher.Ours(f.Id, f.HomeClub.NameEn, f.AwayClub.NameEn, f.KickoffAt)).ToList(), await ReadDaysAsync(feed, days, ct));
+        foreach (var row in rows.Where(r => pairs.TryGetValue(r.Id, out var m) && m.Status is not null))
+        {
+            var m = pairs[row.Id];
+            Apply(row, m, m.Status!.Value);
+            clocks.Set(row.Id, null, now);
+        }
+        await db.SaveChangesAsync(ct);
+        var (read, updated) = (days.Count, pairs.Count(p => p.Value.Status is not null));
+        if (logger.IsEnabled(LogLevel.Information))
+        {
+            logger.LogInformation("Results catch-up: {Days} day(s) read, {Count} match(es) updated", read, updated);
+        }
+        return updated;
     }
 
     /// <summary>Line-ups are looked for from this many minutes before kick-off (they come about an hour before).</summary>

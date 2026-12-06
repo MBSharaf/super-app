@@ -69,6 +69,15 @@ public static class FantasyInfrastructureRegistration
             http.Timeout = TimeSpan.FromSeconds(20);
         }).ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler { AutomaticDecompression = System.Net.DecompressionMethods.All });
         services.AddTransient<FotMobFootballData>();
+        services.AddHttpClient<ApiFootballLiveFeed>(http =>
+        {
+            http.BaseAddress = new Uri(ApiFootballClient.BaseAddress);
+            http.DefaultRequestHeaders.Add("x-apisports-key", configuration["Football:ApiFootball:Key"] ?? string.Empty);
+            http.Timeout = TimeSpan.FromSeconds(30);
+        });
+        // FotMob closed its public API on 2026-12-01: with an API-FOOTBALL key, live scores and results come from there
+        services.AddScoped<ILiveDayFeed>(sp => string.IsNullOrWhiteSpace(configuration["Football:ApiFootball:Key"])
+            ? sp.GetRequiredService<FotMobLiveFeed>() : sp.GetRequiredService<ApiFootballLiveFeed>());
         services.AddHttpClient<TheSportsDbFootballData>(http =>
         {
             http.BaseAddress = new Uri($"{TheSportsDbFootballData.BaseAddress}{configuration["Football:TheSportsDb:Key"] ?? "123"}/");
