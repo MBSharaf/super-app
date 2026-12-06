@@ -10,6 +10,8 @@
   let me = null;
   let loaded = false;
   let providersCache = null;
+  let retryIn = 0;
+  let retryTimer = null;
 
   const emit = () => subs.forEach((fn) => { try { fn(me); } catch (e) { console.error(e); } });
 
@@ -36,7 +38,22 @@
     async load() {
       await api().ready;
       if (!api().isLive()) { loaded = true; return null; }
-      try { return set(await api().get('/me')); } catch { return set(null); }
+      try {
+        retryIn = 0;
+        const next = await api().get('/me');
+        // Same account as shown: update it quietly (a re-check on resume must not reload every page's data)
+        if (loaded && me && next && me.id === next.id) { me = next; syncProfile(); return me; }
+        return set(next);
+      } catch (err) {
+        // Only the server saying "not signed in" (401) signs the person out. A dropped connection, a timeout or a
+        // server restart keeps the account shown and asks again shortly (this was the "app signs me out" problem).
+        if (err?.status === 401 || err?.status === 403) return set(null);
+        retryIn = Math.min((retryIn || 2000) * 2, 60000);
+        clearTimeout(retryTimer);
+        retryTimer = setTimeout(() => session.load(), retryIn);
+        loaded = true;
+        return me;
+      }
     },
 
     /** → { signedIn, requires2fa, me } */
@@ -89,4 +106,10 @@
 
   SA.services.session = session;
   session.load();
+  // Back from the background (the app or the tab): check the account again so a session ended elsewhere shows, and a
+  // check that failed while offline is retried at once
+  let lastCheck = Date.now();
+  const recheck = () => { if (document.visibilityState === 'visible' && Date.now() - lastCheck > 60000) { lastCheck = Date.now(); session.load(); } };
+  document.addEventListener('visibilitychange', recheck);
+  addEventListener('online', () => { lastCheck = 0; recheck(); });
 })(window.SA);

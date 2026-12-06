@@ -49,6 +49,9 @@
   /** API mode only when this page is served by the Super Malaab server (it answers the CSRF endpoint) */
   const detect = async () => {
     if (location.protocol === 'file:' || /github\.io$/.test(location.hostname)) return 'demo';
+    // The page came from the Super Malaab server (data-server="on"): it is API mode even when the first token request
+    // fails (a slow phone network, the app waking up). Falling back to demo here looked like a sign-out in the app.
+    if (document.documentElement.dataset.server === 'on') { refreshCsrf().catch(() => {}); return 'api'; }
     try { await refreshCsrf(); return 'api'; } catch { return 'demo'; }
   };
 
