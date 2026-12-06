@@ -313,6 +313,24 @@ public sealed class LiveScoresJob(IServiceScopeFactory scopes, IHostEnvironment 
         return live;
     }
 
+    /// <summary>Days one by one: a day the source refuses (the free plan reads only yesterday to tomorrow) is skipped, not fatal.</summary>
+    private async Task<List<LiveMatch>> ReadEachAsync(ILiveDayFeed feed, IEnumerable<DateOnly> days, CancellationToken ct)
+    {
+        var live = new List<LiveMatch>();
+        foreach (var day in days)
+        {
+            try
+            {
+                live.AddRange(await feed.DayAsync(day, ct));
+            }
+            catch (HttpRequestException ex)
+            {
+                logger.LogWarning("Results catch-up skipped {Day}: {Reason}", day, ex.Message);
+            }
+        }
+        return live;
+    }
+
     /// <summary>
     /// Results the live pass missed (the feed was down, or the match ended while no call was made): matches of the last
     /// ten days that kicked off over three hours ago and still say "not started" or "live". No alerts for these (they are
@@ -336,7 +354,7 @@ public sealed class LiveScoresJob(IServiceScopeFactory scopes, IHostEnvironment 
         days.ForEach(d => daysChecked[d] = now);
         var feed = scope.ServiceProvider.GetRequiredService<ILiveDayFeed>();
         var pairs = LiveMatcher.Pair(rows.Where(f => days.Contains(DateOnly.FromDateTime(f.KickoffAt)))
-            .Select(f => new LiveMatcher.Ours(f.Id, f.HomeClub.NameEn, f.AwayClub.NameEn, f.KickoffAt)).ToList(), await ReadDaysAsync(feed, days, ct));
+            .Select(f => new LiveMatcher.Ours(f.Id, f.HomeClub.NameEn, f.AwayClub.NameEn, f.KickoffAt)).ToList(), await ReadEachAsync(feed, days, ct));
         foreach (var row in rows.Where(r => pairs.TryGetValue(r.Id, out var m) && m.Status is not null))
         {
             var m = pairs[row.Id];
