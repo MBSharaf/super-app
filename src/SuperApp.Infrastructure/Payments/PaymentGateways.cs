@@ -97,12 +97,12 @@ public sealed class PaymobGateway(HttpClient http, IConfiguration configuration)
 
     private GatewayEvent? Verify(IReadOnlyDictionary<string, string> query, string body)
     {
-        if (!query.TryGetValue("hmac", out var hmac) || string.IsNullOrEmpty(Setting("HmacSecret")))
+        if (string.IsNullOrEmpty(Setting("HmacSecret")))
         {
             return null;
         }
         using var doc = JsonDocument.Parse(body);
-        if (!doc.RootElement.TryGetProperty("obj", out var obj) || doc.RootElement.TryGetProperty("type", out var type) && type.GetString() != "TRANSACTION")
+        if (!TryTransaction(doc.RootElement, query, out var obj, out var hmac))
         {
             return null;
         }
@@ -116,6 +116,36 @@ public sealed class PaymobGateway(HttpClient http, IConfiguration configuration)
         var merchantRef = order.TryGetProperty("merchant_order_id", out var m) && m.ValueKind == JsonValueKind.String ? m.GetString()! : string.Empty;
         return new GatewayEvent(merchantRef, Value(obj, "order.id"), Value(obj, "id"), Value(obj, "success") == "true", Value(obj, "pending") == "true",
             obj.GetProperty("amount_cents").GetInt64() / 100m, body);
+    }
+
+    /// <summary>
+    /// The transaction and its signature from either callback shape: the classic <c>{ type: "TRANSACTION", obj }</c> with
+    /// <c>?hmac=</c>, or the Intention API's <c>{ transaction, intention, hmac, … }</c> (signature in the query or the body).
+    /// </summary>
+    internal static bool TryTransaction(JsonElement root, IReadOnlyDictionary<string, string> query, out JsonElement obj, out string hmac)
+    {
+        obj = default;
+        hmac = query.TryGetValue("hmac", out var q) ? q : string.Empty;
+        if (root.ValueKind != JsonValueKind.Object)
+        {
+            return false;
+        }
+        if (root.TryGetProperty("obj", out var classic) && classic.ValueKind == JsonValueKind.Object)
+        {
+            obj = classic;
+            var isTransaction = !root.TryGetProperty("type", out var type) || type.GetString() == "TRANSACTION";
+            return isTransaction && hmac.Length > 0;
+        }
+        if (!root.TryGetProperty("transaction", out var transaction) || transaction.ValueKind != JsonValueKind.Object)
+        {
+            return false;
+        }
+        obj = transaction;
+        if (hmac.Length == 0 && root.TryGetProperty("hmac", out var inBody) && inBody.ValueKind == JsonValueKind.String)
+        {
+            hmac = inBody.GetString() ?? string.Empty;
+        }
+        return hmac.Length > 0;
     }
 
     public async Task<string> RefundAsync(string transactionId, decimal amount, CancellationToken ct)

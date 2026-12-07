@@ -63,7 +63,7 @@ public sealed class PaymentsTests(PaymobApiFactory api) : IClassFixture<PaymobAp
     private readonly PartnerKit kit = new(api);
 
     /// <summary>A Paymob "transaction processed" callback, signed the way Paymob signs it.</summary>
-    private static (string Body, string Hmac) Callback(string merchantRef, long cents, bool success, string? secret = null, long transaction = 5550001)
+    private static (string Body, string Hmac) Callback(string merchantRef, long cents, bool success, string? secret = null, long transaction = 5550001, bool intention = false)
     {
         var obj = new Dictionary<string, object?>
         {
@@ -75,13 +75,16 @@ public sealed class PaymentsTests(PaymobApiFactory api) : IClassFixture<PaymobAp
         };
         var signed = $"{cents}2026-10-26T18:04:12.000000EGPfalsefalse{transaction}111truefalsefalsefalsetruefalse98765442false2346MasterCardcard{(success ? "true" : "false")}";
         var hmac = Convert.ToHexString(HMACSHA512.HashData(Encoding.UTF8.GetBytes(secret ?? PaymobApiFactory.Hmac), Encoding.UTF8.GetBytes(signed))).ToLowerInvariant();
-        return (JsonSerializer.Serialize(new { type = "TRANSACTION", obj }), hmac);
+        return intention
+            ? (JsonSerializer.Serialize(new { paymob_request_id = "req-1", intention = new { id = "pi_test_1" }, hmac, transaction = obj, partner_digest = "x" }), string.Empty)
+            : (JsonSerializer.Serialize(new { type = "TRANSACTION", obj }), hmac);
     }
 
     private async Task<HttpStatusCode> PostCallbackAsync((string Body, string Hmac) callback)
     {
         var http = api.CreateClient(new Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactoryClientOptions { BaseAddress = new Uri("https://localhost") });
-        var response = await http.PostAsync($"/api/v1/webhooks/payments/paymob?hmac={callback.Hmac}", new StringContent(callback.Body, Encoding.UTF8, "application/json"));
+        var query = callback.Hmac.Length > 0 ? $"?hmac={callback.Hmac}" : string.Empty;
+        var response = await http.PostAsync($"/api/v1/webhooks/payments/paymob{query}", new StringContent(callback.Body, Encoding.UTF8, "application/json"));
         return response.StatusCode;
     }
 
@@ -114,6 +117,21 @@ public sealed class PaymentsTests(PaymobApiFactory api) : IClassFixture<PaymobAp
         (await player.PostAsync($"/api/v1/payments/{payment}/retry")).Status.ShouldBe(HttpStatusCode.UnprocessableEntity);
         var (stranger, _) = await kit.PersonAsync(partner: false);
         (await stranger.GetAsync($"/api/v1/payments/{payment}")).Status.ShouldBe(HttpStatusCode.NotFound);
+    }
+
+    [Fact]
+    public async Task The_intention_api_callback_shape_confirms_a_booking_too()
+    {
+        var (_, _, _, pitch) = await kit.PartnerWithPitchAsync(live: true);
+        var (player, _) = await kit.PersonAsync(partner: false);
+        var made = await player.PostAsync("/api/v1/bookings", new { pitchSlug = pitch.GetProperty("slug").GetString(), date = PartnerKit.Day(5), hour = 21, duration = 1, payAtVenue = false, acceptWaiver = true });
+        var booking = made.Body.Data();
+        var code = booking.GetProperty("code").GetString()!;
+        var cents = (long)(booking.GetProperty("deposit").GetDecimal() * 100);
+
+        (await PostCallbackAsync(Callback(api.References.Last(), cents, success: true, secret: "wrong", transaction: 5550077, intention: true))).ShouldBe(HttpStatusCode.BadRequest);
+        (await PostCallbackAsync(Callback(api.References.Last(), cents, success: true, transaction: 5550077, intention: true))).ShouldBe(HttpStatusCode.OK);
+        (await player.GetAsync($"/api/v1/bookings/{code}")).Body.Data().GetProperty("status").GetString().ShouldBe("Confirmed");
     }
 
     [Fact]
