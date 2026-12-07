@@ -10,8 +10,8 @@
  * (`SA.config.chatbot.url`, with the chat's sessionId; its reply shows in the chat), never the orders link (owner, 2026-11-11).
  * A dedicated `cancellations` link, if set, wins. The request number is the trigger of the AI agent's cancellation workflow.
  *
- * Sent as JSON. The links are ngrok tunnels: a POST from a browser goes through (ngrok's warning page is only shown for
- * page visits). If the browser refuses the cross-site call, the same JSON is sent again as plain text, so n8n still gets it.
+ * Sent as JSON to the owner's n8n on the server (n8n-3xa6.srv2188296.hstgr.cloud, production /webhook/ links since 2026-12-07).
+ * If the browser refuses the cross-site call, the same JSON is sent again as plain text, so n8n still gets it.
  */
 (function (SA) {
   const S = SA.services;
