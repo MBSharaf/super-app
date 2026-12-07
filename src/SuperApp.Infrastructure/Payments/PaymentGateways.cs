@@ -112,9 +112,9 @@ public sealed class PaymobGateway(HttpClient http, IConfiguration configuration,
         if (!CryptographicOperations.FixedTimeEquals(Encoding.ASCII.GetBytes(expected), Encoding.ASCII.GetBytes(hmac.ToLowerInvariant())))
         {
             // No secret or card data here: the signed values (card shown as its last 4) and the shape, to see what Paymob signed
-            logger?.LogWarning("Paymob callback signature mismatch: keys={Keys} hmacInQuery={InQuery} order={OrderKind} signed={Signed}",
-                string.Join(',', doc.RootElement.EnumerateObject().Select(p => p.Name)), query.ContainsKey("hmac"),
-                obj.TryGetProperty("order", out var o) ? o.ValueKind.ToString() : "missing", signed);
+            logger?.LogWarning("Paymob callback signature mismatch: keys={Keys} hmacInQuery={InQuery} hmacLength={Length} order={OrderKind} matches={Matches} signed={Signed}",
+                string.Join(',', doc.RootElement.EnumerateObject().Select(p => p.Name)), query.ContainsKey("hmac"), hmac.Length,
+                obj.TryGetProperty("order", out var o) ? o.ValueKind.ToString() : "missing", Candidates(doc.RootElement, obj, signed, hmac), signed);
             return null;
         }
         var merchantRef = obj.TryGetProperty("order", out var order) && order.ValueKind == JsonValueKind.Object
@@ -125,6 +125,34 @@ public sealed class PaymobGateway(HttpClient http, IConfiguration configuration,
         }
         return new GatewayEvent(merchantRef, Value(obj, "order.id"), Value(obj, "id"), Value(obj, "success") == "true", Value(obj, "pending") == "true",
             obj.GetProperty("amount_cents").GetInt64() / 100m, body);
+    }
+
+    /// <summary>Diagnostics only: which other way of signing (key × message × hash) gives Paymob's value. Names, never values.</summary>
+    private string Candidates(JsonElement root, JsonElement obj, string signed, string hmac)
+    {
+        var keys = new Dictionary<string, string> { ["hmacSecret"] = Setting("HmacSecret"), ["secretKey"] = Setting("SecretKey"), ["publicKey"] = Setting("PublicKey") };
+        var messages = new Dictionary<string, string> { ["fields"] = signed, ["transactionJson"] = obj.GetRawText(), ["body"] = root.ToString() };
+        foreach (var name in new[] { "intention", "paymob_request_id", "partner_digest" })
+        {
+            if (root.TryGetProperty(name, out var v))
+            {
+                messages[name] = v.ValueKind == JsonValueKind.String ? v.GetString() ?? string.Empty : v.GetRawText();
+            }
+        }
+        messages["requestId+txId"] = Value(root, "paymob_request_id") + Value(obj, "id");
+        var found = new List<string>();
+        foreach (var (k, key) in keys.Where(k => k.Value.Length > 0))
+        {
+            foreach (var (m, message) in messages)
+            {
+                var data = Encoding.UTF8.GetBytes(message);
+                var hex512 = Convert.ToHexString(HMACSHA512.HashData(Encoding.UTF8.GetBytes(key), data));
+                var hex256 = Convert.ToHexString(HMACSHA256.HashData(Encoding.UTF8.GetBytes(key), data));
+                if (hex512.Equals(hmac, StringComparison.OrdinalIgnoreCase)) found.Add($"{k}/{m}/sha512");
+                if (hex256.Equals(hmac, StringComparison.OrdinalIgnoreCase)) found.Add($"{k}/{m}/sha256");
+            }
+        }
+        return found.Count == 0 ? "none" : string.Join(',', found);
     }
 
     /// <summary>
