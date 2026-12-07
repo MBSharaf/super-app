@@ -3,6 +3,7 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Logging;
 using SuperApp.Application.Features.Payments;
 
 namespace SuperApp.Infrastructure.Payments;
@@ -27,7 +28,7 @@ public sealed class SimulatedGateway : IPaymentGateway
 /// <c>__PUBLICKEY</c>, <c>__HMACSECRET</c> and <c>__INTEGRATIONIDS</c> (comma list: card, wallet…). Callback URL to set in the
 /// Paymob dashboard: <c>{Payments:PublicBaseUrl}/api/v1/webhooks/payments/paymob</c> ("Transaction processed callback").
 /// </summary>
-public sealed class PaymobGateway(HttpClient http, IConfiguration configuration) : IPaymentGateway
+public sealed class PaymobGateway(HttpClient http, IConfiguration configuration, ILogger<PaymobGateway>? logger = null) : IPaymentGateway
 {
     public const string BaseAddress = "https://accept.paymob.com/";
 
@@ -110,10 +111,18 @@ public sealed class PaymobGateway(HttpClient http, IConfiguration configuration)
         var expected = Convert.ToHexString(HMACSHA512.HashData(Encoding.UTF8.GetBytes(Setting("HmacSecret")), Encoding.UTF8.GetBytes(signed))).ToLowerInvariant();
         if (!CryptographicOperations.FixedTimeEquals(Encoding.ASCII.GetBytes(expected), Encoding.ASCII.GetBytes(hmac.ToLowerInvariant())))
         {
+            // No secret or card data here: the signed values (card shown as its last 4) and the shape, to see what Paymob signed
+            logger?.LogWarning("Paymob callback signature mismatch: keys={Keys} hmacInQuery={InQuery} order={OrderKind} signed={Signed}",
+                string.Join(',', doc.RootElement.EnumerateObject().Select(p => p.Name)), query.ContainsKey("hmac"),
+                obj.TryGetProperty("order", out var o) ? o.ValueKind.ToString() : "missing", signed);
             return null;
         }
-        var order = obj.GetProperty("order");
-        var merchantRef = order.TryGetProperty("merchant_order_id", out var m) && m.ValueKind == JsonValueKind.String ? m.GetString()! : string.Empty;
+        var merchantRef = obj.TryGetProperty("order", out var order) && order.ValueKind == JsonValueKind.Object
+            && order.TryGetProperty("merchant_order_id", out var m) && m.ValueKind == JsonValueKind.String ? m.GetString()! : string.Empty;
+        if (merchantRef.Length == 0)
+        {
+            merchantRef = Value(doc.RootElement, "intention.special_reference");   // the Intention callback names our ref there too
+        }
         return new GatewayEvent(merchantRef, Value(obj, "order.id"), Value(obj, "id"), Value(obj, "success") == "true", Value(obj, "pending") == "true",
             obj.GetProperty("amount_cents").GetInt64() / 100m, body);
     }
@@ -169,6 +178,10 @@ public sealed class PaymobGateway(HttpClient http, IConfiguration configuration)
     internal static string Value(JsonElement obj, string path)
     {
         var e = obj;
+        if (path == "order.id" && obj.TryGetProperty("order", out var order) && order.ValueKind is JsonValueKind.Number or JsonValueKind.String)
+        {
+            return order.ValueKind == JsonValueKind.String ? order.GetString() ?? string.Empty : order.GetRawText();   // the order sent as its id
+        }
         foreach (var part in path.Split('.'))
         {
             if (e.ValueKind != JsonValueKind.Object || !e.TryGetProperty(part, out e))
